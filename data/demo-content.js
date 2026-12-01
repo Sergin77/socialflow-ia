@@ -73,6 +73,246 @@ const DEMO_CONTENT = {
       sampleProducts: ["prato executivo", "sobremesa da casa", "almoço de domingo"]
     },
     {
+      id: "confeitaria",
+      label: "Confeitaria e Doceria",
+      place: "confeitaria",
+      placeA: "uma confeitaria",
+      pro: "confeiteira",
+      hashtags: ["#confeitaria", "#doceria", "#bolosartesanais", "#docesfinos", "#sobremesa", "#feitoamao"],
+      tips: [
+        "faça encomendas de bolos personalizados com antecedência",
+        "mantenha doces com recheio cremoso refrigerados até a hora de servir",
+        "informe sempre sobre alergias ou restrições ao encomendar"
+      ],
+      myth: "Bolo artesanal só serve para festas grandes? Mito! Também existem opções menores pensadas para o café da tarde ou pequenas comemorações.",
+      visuals: [
+        "close no bolo sendo cortado mostrando o recheio",
+        "mãos da {pro} finalizando a decoração",
+        "mesa com doces organizados sob luz natural"
+      ],
+      sampleProducts: ["bolo artesanal", "caixa de brigadeiros", "torta de pistache"]
+    },
+    {
+      id: "lanchonete",
+      label: "Lanchonete, Pizzaria e Delivery",
+      place: "lanchonete",
+      placeA: "uma lanchonete",
+      pro: "equipe da cozinha",
+      hashtags: ["#delivery", "#hamburguerartesanal", "#pizzaria", "#lanche", "#comidaboa", "#pedidodehoje"],
+      tips: [
+        "antecipe o pedido nos horários de pico de sexta e sábado",
+        "confira o endereço e ponto de referência antes de finalizar",
+        "pergunte sobre os acompanhamentos disponíveis no cardápio"
+      ],
+      myth: "Comida por delivery sempre chega fria? Mito! Com preparo na hora e embalagem adequada, o pedido mantém o sabor e a temperatura no trajeto.",
+      visuals: [
+        "foto de perto do lanche ou fatia de pizza saindo do forno",
+        "bastidores da {pro} montando o pedido",
+        "embalagem fechada e organizada pronta para entrega"
+      ],
+      sampleProducts: ["hambúrguer artesanal", "pizza da casa", "combo de sexta"]
+    },
+    {
+      id: "estetica",
+      label: "Estética, Unhas e Sobrancelhas",
+      place: "estúdio",
+      placeA: "um estúdio de estética",
+      pro: "especialista",
+      hashtags: ["#estetica", "#sobrancelhas", "#unhasemgel", "#cilios", "#autocuidado", "#beleza"],
+      tips: [
+        "evite esfregar os olhos nas primeiras horas após extensão de cílios",
+        "hidrate as cutículas diariamente para manter o acabamento das unhas",
+        "respeite o intervalo de manutenção recomendado para cada procedimento"
+      ],
+      myth: "Design de sobrancelhas deixa todo mundo com o mesmo formato? Mito! O desenho é feito respeitando o formato do rosto e o caimento natural dos fios.",
+      visuals: [
+        "foto bem iluminada do resultado (somente com autorização da cliente)",
+        "bancada higienizada e materiais organizados",
+        "vídeo curto mostrando o cuidado no acabamento"
+      ],
+      sampleProducts: ["design de sobrancelhas", "alongamento de unhas", "limpeza de pele"]
+    },
+    {
+      id: "moda",
+      label: "Loja de Roupas e Acessórios",
+      place: "loja",
+      placeA: "uma loja de roupas",
+      pro: "consultora",
+      hashtags: ["#modafeminina", "#lookdodia", "#lojaderoupas", "#acessorios", "#estilo", "#comprelocal"],
+      tips: [
+        "verifique sempre as instruções de lavagem na etiqueta da peça",
+        "combine peças neutras com acessórios para multiplicar os looks",
+        "tire suas dúvidas sobre medidas e caimento antes de escolher"
+      ],
+      myth: "Precisa ter o guarda-roupa lotado para se vestir bem? Mito! Peças versáteis que combinam entre si rendem muito mais opções no dia a dia.",
+      visuals: [
+        "provador mostrando 2 formas de usar a mesma peça",
+        "close no tecido e nos detalhes do acabamento",
+        "arara organizada com a paleta de cores da semana"
+      ],
+      sampleProducts: ["conjunto de alfaiataria", "moda fitness", "acessórios em prata"]
+    },
+    {
+      id: "petshop",
+      label: "Pet Shop e Banho & Tosa",
+      place: "pet shop",
+      placeA: "um pet shop",
+      pro: "tosador",
+      hashtags: ["#petshop", "#banhoetosa", "#amopets", "#cachorro", "#gato", "#cuidadopet"],
+      tips: [
+        "escove a pelagem do seu pet em casa para evitar nós",
+        "mantenha a carteirinha de vacinação sempre atualizada",
+        "avise a equipe se o pet for tímido ou sensível ao secador"
+      ],
+      myth: "Banho demais faz mal ou nunca pode dar banho? Depende do tipo de pelo e rotina do animal — a frequência ideal deve ser orientada conforme o perfil do seu pet.",
+      visuals: [
+        "foto do pet limpo e feliz após o banho (com autorização do tutor)",
+        "ambiente do banho e tosa limpo e acolhedor",
+        "prateleira com petiscos e brinquedos"
+      ],
+      sampleProducts: ["banho e tosa higiênica", "hidratação para pelos", "petiscos naturais"]
+    },
+    {
+      id: "academia",
+      label: "Academia e Personal Trainer",
+      place: "estúdio",
+      placeA: "um estúdio de treino",
+      pro: "personal",
+      hashtags: ["#academia", "#treino", "#pilates", "#saude", "#bemestar", "#personaltrainer"],
+      tips: [
+        "hidrate-se antes, durante e depois do treino",
+        "priorize a execução correta do movimento antes de aumentar a carga",
+        "respeite os dias de descanso para o corpo se recuperar"
+      ],
+      myth: "Só vale a pena treinar se for todos os dias por duas horas? Mito! Constância com treinos bem orientados traz benefícios mesmo com rotinas mais curtas.",
+      visuals: [
+        "vídeo curto mostrando a postura correta de um exercício",
+        "espaço de treino organizado antes da aula",
+        "equipe dando orientação individual"
+      ],
+      sampleProducts: ["aula experimental de pilates", "treino funcional", "acompanhamento personalizado"]
+    },
+    {
+      id: "saude",
+      label: "Saúde e Odontologia",
+      place: "clínica",
+      placeA: "uma clínica",
+      pro: "profissional",
+      hashtags: ["#saude", "#odontologia", "#prevencao", "#bemestar", "#clinica", "#cuidados"],
+      tips: [
+        "mantenha consultas de revisão periódicas mesmo sem sentir dor",
+        "anote suas dúvidas antes da consulta para conversar com calma",
+        "siga sempre as orientações individuais passadas no atendimento"
+      ],
+      myth: "Só precisa ir ao consultório quando sente algum incômodo? Mito! O acompanhamento preventivo ajuda a identificar cuidados simples antes que se tornem complexos.",
+      visuals: [
+        "recepção organizada e acolhedora com luz natural",
+        "vídeo educativo curto do {pro} tirando uma dúvida comum",
+        "detalhe do consultório higienizado"
+      ],
+      sampleProducts: ["consulta de avaliação", "acompanhamento preventivo", "orientação nutricional"]
+    },
+    {
+      id: "automotivo",
+      label: "Oficina e Estética Automotiva",
+      place: "oficina",
+      placeA: "uma oficina",
+      pro: "técnico",
+      hashtags: ["#esteticaautomotiva", "#oficinamecanica", "#carros", "#lavarapido", "#manutencao", "#cuidadoscomocarro"],
+      tips: [
+        "calibre os pneus regularmente conforme o manual do veículo",
+        "evite lavar o carro sob sol forte para não manchar a pintura",
+        "faça a revisão preventiva antes de pegar a estrada"
+      ],
+      myth: "Higienização interna é só passar aspirador? Mito! O processo cuida de bancos, painel e dutos com produtos adequados para cada superfície.",
+      visuals: [
+        "antes e depois da limpeza de banco ou pintura (com autorização)",
+        "close na espuma ou polimento sendo aplicado",
+        "oficina limpa e ferramentas organizadas"
+      ],
+      sampleProducts: ["higienização interna", "polimento técnico", "revisão preventiva"]
+    },
+    {
+      id: "festas",
+      label: "Festas e Decoração",
+      place: "ateliê de festas",
+      placeA: "uma empresa de festas",
+      pro: "decoradora",
+      hashtags: ["#festas", "#decoracaodefesta", "#peguemonte", "#papelariapersonalizada", "#aniversario", "#eventos"],
+      tips: [
+        "reserve a data e o tema com antecedência para garantir disponibilidade",
+        "meça o espaço onde a mesa ficará antes de escolher o kit",
+        "combine a paleta de cores dos balões com a mesa principal"
+      ],
+      myth: "Festa em casa não pode ter decoração caprichada? Mito! Kits compactos e personalizados deixam qualquer sala pronta para comemorar.",
+      visuals: [
+        "mesa montada vista de frente com boa iluminação",
+        "timelapse curto da montagem da decoração",
+        "close nos detalhes da papelaria e dos balões"
+      ],
+      sampleProducts: ["kit pegue e monte", "arco de balões", "papelaria personalizada"]
+    },
+    {
+      id: "floricultura",
+      label: "Floricultura e Plantas",
+      place: "floricultura",
+      placeA: "uma floricultura",
+      pro: "florista",
+      hashtags: ["#floricultura", "#plantas", "#arranjos", "#suculentas", "#presentecriativo", "#urbanjungle"],
+      tips: [
+        "verifique se a terra está seca antes de regar novamente",
+        "observe quanta luz natural o ambiente recebe ao escolher a planta",
+        "troque a água dos buquês a cada dois dias para durar mais"
+      ],
+      myth: "Quem esquece de regar não consegue ter plantas em casa? Mito! Existem espécies resistentes que se adaptam super bem a rotinas corridas.",
+      visuals: [
+        "mãos da {pro} montando um buquê fresco",
+        "prateleira com vasos e plantas sob luz da manhã",
+        "close nas folhas e flores com fundo neutro"
+      ],
+      sampleProducts: ["buquê de flores frescas", "arranjo de suculentas", "plantas para apartamento"]
+    },
+    {
+      id: "reformas",
+      label: "Reformas e Serviços Residenciais",
+      place: "equipe de serviços",
+      placeA: "uma empresa de serviços",
+      pro: "profissional",
+      hashtags: ["#reformas", "#marcenaria", "#manutencaoresidencial", "#eletricista", "#pintura", "#casaorganizada"],
+      tips: [
+        "faça a limpeza dos filtros do ar-condicionado periodicamente",
+        "planeje as medidas e pontos de tomada antes de iniciar um móvel",
+        "peça um orçamento detalhado entendendo etapas e prazos"
+      ],
+      myth: "Pequena manutenção pode ficar sempre para depois? Mito! Cuidar de ajustes simples cedo evita transtornos maiores no dia a dia da casa.",
+      visuals: [
+        "antes e depois do ambiente finalizado (com autorização do cliente)",
+        "detalhe do acabamento feito com capricho",
+        "ferramentas organizadas e ambiente protegido"
+      ],
+      sampleProducts: ["móveis sob medida", "pintura residencial", "manutenção de ar-condicionado"]
+    },
+    {
+      id: "cursos",
+      label: "Aulas e Cursos Locais",
+      place: "escola",
+      placeA: "uma escola de cursos",
+      pro: "professor",
+      hashtags: ["#aulasparticulares", "#cursos", "#idiomas", "#reforcoescolar", "#aprendizado", "#educacao"],
+      tips: [
+        "reserve 15 minutos por dia para revisar o que aprendeu na aula",
+        "pratique em voz alta para ganhar confiança mais rápido",
+        "defina uma meta simples por semana para manter o ritmo"
+      ],
+      myth: "Só aprende um idioma ou instrumento quem começa criança? Mito! Com método adequado e prática constante, qualquer idade consegue evoluir.",
+      visuals: [
+        "vídeo curto do {pro} explicando uma dica prática em 20 segundos",
+        "caderno, material didático ou instrumento organizado na mesa",
+        "bastidores da sala de aula pronta para receber alunos"
+      ],
+      sampleProducts: ["aula experimental", "reforço escolar", "curso de conversação"]
+    },
+    {
       id: "outro",
       label: "Outro segmento",
       place: "negócio",
