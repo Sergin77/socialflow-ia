@@ -53,6 +53,64 @@
     setTimeout(function () { btn.classList.remove("btn-pulse-ok"); }, 650);
   });
 
+  /* ---------- 1D. Efeitos exclusivos da Página Inicial ---------- */
+  if (document.body.classList.contains("landing")) {
+    // Barra de progresso luminosa no topo
+    const bar = document.createElement("div");
+    bar.className = "scroll-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+
+    // Botão flutuante "Voltar ao topo"
+    const topBtn = document.createElement("button");
+    topBtn.type = "button";
+    topBtn.className = "back-to-top";
+    topBtn.setAttribute("aria-label", "Voltar ao topo");
+    topBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>';
+    topBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+    });
+    document.body.appendChild(topBtn);
+
+    // Scroll Spy no menu do topo
+    const navLinks = Array.from(document.querySelectorAll('.site-nav a[href^="#"]'));
+    const sections = navLinks
+      .map(function (a) { return { link: a, el: document.querySelector(a.getAttribute("href")) }; })
+      .filter(function (item) { return Boolean(item.el); });
+
+    function onLandingScroll() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      bar.style.width = pct + "%";
+      topBtn.classList.toggle("visible", scrollTop > 420);
+
+      let activeLink = null;
+      const offset = scrollTop + 140;
+      sections.forEach(function (s) {
+        if (s.el.offsetTop <= offset) activeLink = s.link;
+      });
+      navLinks.forEach(function (a) { a.classList.toggle("is-active", a === activeLink); });
+    }
+    window.addEventListener("scroll", onLandingScroll, { passive: true });
+    onLandingScroll();
+
+    // Efeito magnético sutil nos CTAs principais
+    if (!prefersReduced) {
+      document.querySelectorAll(".hero-actions .btn-primary, .cta-banner .btn-primary").forEach(function (btn) {
+        btn.addEventListener("mousemove", function (e) {
+          const r = btn.getBoundingClientRect();
+          const dx = ((e.clientX - r.left) / r.width - 0.5) * 7;
+          const dy = ((e.clientY - r.top) / r.height - 0.5) * 5;
+          btn.style.transform = "translate(" + dx.toFixed(1) + "px, " + (dy - 2).toFixed(1) + "px)";
+        });
+        btn.addEventListener("mouseleave", function () {
+          btn.style.transform = "";
+        });
+      });
+    }
+  }
+
   /* ---------- 2. Tilt 3D suave no Showcase do Hero ---------- */
   const tiltCard = document.getElementById("hero-tilt-card");
   if (tiltCard && !prefersReduced) {
