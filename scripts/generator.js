@@ -130,11 +130,30 @@ const SFGenerator = (function () {
     };
   }
 
-  function renderCaption(result, isAI) {
+  function renderSourcesHtml(sources) {
+    if (!Array.isArray(sources) || !sources.length) return "";
+    const links = sources.map(function (s) {
+      return '<li><a href="' + A.escapeHtml(s.url) + '" target="_blank" rel="noopener noreferrer">' + A.escapeHtml(s.title) + "</a></li>";
+    }).join("");
+    return (
+      '<div class="ai-sources">' +
+        '<p class="result-label">Fontes consultadas na internet</p>' +
+        "<ul>" + links + "</ul>" +
+      "</div>"
+    );
+  }
+
+  function renderCaption(result, isAI, meta) {
+    const searchedWeb = Boolean(meta && meta.searchedWeb);
+    const sources = (meta && meta.sources) || [];
     const titleEl = A.$("#caption-result-title");
     if (titleEl) titleEl.textContent = isAI ? "Resultado gerado por IA" : "Resultado demonstrativo";
     const tag = A.$("#caption-result .tag");
-    if (tag) tag.textContent = isAI ? "✨ Gerado por IA · revise antes de publicar" : "Simulado · não é IA";
+    if (tag) {
+      tag.textContent = isAI
+        ? (searchedWeb ? "✨ IA + Pesquisa na web · revise antes de publicar" : "✨ Gerado por IA · revise antes de publicar")
+        : "Simulado · não é IA";
+    }
     const blocks = [
       ["Título", result.title],
       ["Legenda", result.caption],
@@ -152,7 +171,7 @@ const SFGenerator = (function () {
           "<p>" + A.escapeHtml(b[1]).replace(/\n/g, "<br>") + "</p>" +
         "</div>"
       );
-    }).join("");
+    }).join("") + renderSourcesHtml(sources);
 
     const preview = A.$("#caption-preview");
     if (preview) {
@@ -241,15 +260,20 @@ const SFGenerator = (function () {
       const btn = A.$('#caption-form button[type="submit"]');
       const original = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "⏳ Gerando com IA…";
+      btn.textContent = input.useWebSearch ? "🔎 Pesquisando e gerando com IA…" : "⏳ Gerando com IA…";
       try {
         const res = await SFSupabase.generateWithAI("caption", business, input);
         lastCaptionResult = res.data;
         if (res.usage) SFStore.setUsageFromServer(res.usage.plan, res.usage.used);
         else SFStore.logUsage("caption");
-        renderCaption(lastCaptionResult, true);
+        renderCaption(lastCaptionResult, true, { searchedWeb: res.searchedWeb, sources: res.sources });
         A.refresh();
-        A.toast("Legenda gerada por IA! Revise antes de publicar.", "success");
+        A.toast(
+          res.searchedWeb
+            ? "Legenda gerada com pesquisa na internet! Revise antes de publicar."
+            : "Legenda gerada por IA! Revise antes de publicar.",
+          "success"
+        );
       } catch (err) {
         A.toast(err.message, "error");
       } finally {
@@ -278,15 +302,19 @@ const SFGenerator = (function () {
     ]);
     if (!ok) return;
 
+    const nicheId = A.$("#cap-niche").value;
+    const nicheObj = getNiche(nicheId);
     runCaption({
-      niche: A.$("#cap-niche").value,
+      niche: nicheId,
+      nicheLabel: nicheObj ? nicheObj.label : nicheId,
       product: A.$("#cap-product").value.trim(),
       goal: A.$("#cap-goal").value,
       platform: A.$("#cap-platform").value,
       tone: A.$("#cap-tone").value,
       format: A.$("#cap-format").value,
       length: A.$("#cap-length") ? A.$("#cap-length").value : "media",
-      notes: A.$("#cap-notes") ? A.$("#cap-notes").value.trim() : ""
+      notes: A.$("#cap-notes") ? A.$("#cap-notes").value.trim() : "",
+      useWebSearch: A.$("#cap-web-search") ? A.$("#cap-web-search").checked : false
     });
   }
 
@@ -343,13 +371,19 @@ const SFGenerator = (function () {
       "\n\nCTA: " + r.cta;
   }
 
-  function renderReels(reels, isAI) {
+  function renderReels(reels, isAI, meta) {
+    const searchedWeb = Boolean(meta && meta.searchedWeb);
+    const sources = (meta && meta.sources) || [];
     const titleEl = A.$("#reels-result-title");
     if (titleEl) titleEl.textContent = isAI ? "Ideias geradas por IA" : "Ideias demonstrativas";
     const tag = A.$("#reels-result .tag");
-    if (tag) tag.textContent = isAI ? "✨ Gerado por IA · revise antes de publicar" : "Simulado · não é IA";
+    if (tag) {
+      tag.textContent = isAI
+        ? (searchedWeb ? "✨ IA + Pesquisa na web · revise antes de publicar" : "✨ Gerado por IA · revise antes de publicar")
+        : "Simulado · não é IA";
+    }
     const esc = A.escapeHtml;
-    A.$("#reels-output").innerHTML = reels.map(function (r, i) {
+    A.$("#reels-output").innerHTML = renderSourcesHtml(sources) + reels.map(function (r, i) {
       return (
         '<article class="reel-card">' +
           "<h4>" + (i + 1) + ". " + esc(r.title) + "</h4>" +
@@ -383,26 +417,35 @@ const SFGenerator = (function () {
     const business = ensureCanGenerate();
     if (!business) return;
 
+    const nicheId = A.$("#reel-niche").value;
+    const nicheObj = getNiche(nicheId);
     const input = {
-      niche: A.$("#reel-niche").value,
+      niche: nicheId,
+      nicheLabel: nicheObj ? nicheObj.label : nicheId,
       goal: A.$("#reel-goal").value,
       product: A.$("#reel-product").value.trim(),
-      notes: A.$("#reel-notes") ? A.$("#reel-notes").value.trim() : ""
+      notes: A.$("#reel-notes") ? A.$("#reel-notes").value.trim() : "",
+      useWebSearch: A.$("#reel-web-search") ? A.$("#reel-web-search").checked : false
     };
 
     if (typeof SFSupabase !== "undefined" && SFSupabase.isLoggedIn()) {
       const btn = A.$('#reels-form button[type="submit"]');
       const original = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "⏳ Gerando com IA…";
+      btn.textContent = input.useWebSearch ? "🔎 Pesquisando e gerando com IA…" : "⏳ Gerando com IA…";
       try {
         const res = await SFSupabase.generateWithAI("reels", business, input);
         lastReels = (res.data && res.data.reels) || [];
         if (res.usage) SFStore.setUsageFromServer(res.usage.plan, res.usage.used);
         else SFStore.logUsage("reels");
-        renderReels(lastReels, true);
+        renderReels(lastReels, true, { searchedWeb: res.searchedWeb, sources: res.sources });
         A.refresh();
-        A.toast("5 ideias geradas por IA! Revise antes de gravar.", "success");
+        A.toast(
+          res.searchedWeb
+            ? "5 ideias geradas com pesquisa na internet! Revise antes de gravar."
+            : "5 ideias geradas por IA! Revise antes de gravar.",
+          "success"
+        );
       } catch (err) {
         A.toast(err.message, "error");
       } finally {
