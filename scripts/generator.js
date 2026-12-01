@@ -589,6 +589,7 @@ const SFGenerator = (function () {
     if (!opts) return;
     if (opts.product && A.$("#cap-product")) A.$("#cap-product").value = opts.product;
     if (opts.goal && A.$("#cap-goal")) A.$("#cap-goal").value = opts.goal;
+    if (opts.notes !== undefined && A.$("#cap-notes")) A.$("#cap-notes").value = opts.notes;
   }
 
   A.$("#caption-save").addEventListener("click", function () {
