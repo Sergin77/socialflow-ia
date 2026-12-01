@@ -251,6 +251,56 @@ const SFGenerator = (function () {
       "</div>";
   }
 
+  function showCaptionSkeleton(searchingWeb) {
+    const box = A.$("#caption-result");
+    const out = A.$("#caption-output");
+    const prev = A.$("#caption-preview");
+    const titleEl = A.$("#caption-result-title");
+    const tag = A.$("#caption-result .tag");
+    if (!box || !out) return;
+    if (titleEl) titleEl.textContent = searchingWeb ? "Pesquisando e escrevendo…" : "Gerando com IA…";
+    if (tag) tag.textContent = searchingWeb ? "Buscando referências na web" : "Montando texto sob medida";
+    out.innerHTML =
+      '<div class="skeleton-card">' +
+        '<div class="skeleton-line w-40"></div>' +
+        '<div class="skeleton-line w-85"></div>' +
+        '<div class="skeleton-line w-95"></div>' +
+        '<div class="skeleton-line w-70"></div>' +
+        '<div class="skeleton-spacer"></div>' +
+        '<div class="skeleton-line w-35"></div>' +
+        '<div class="skeleton-line w-80"></div>' +
+      "</div>";
+    if (prev) {
+      prev.innerHTML =
+        '<div class="skeleton-card" style="height:100%;min-height:220px;">' +
+          '<div class="skeleton-line w-50"></div>' +
+          '<div class="skeleton-box"></div>' +
+          '<div class="skeleton-line w-75"></div>' +
+        "</div>";
+    }
+    box.classList.remove("hidden");
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function showReelsSkeleton(searchingWeb) {
+    const box = A.$("#reels-result");
+    const out = A.$("#reels-output");
+    const titleEl = A.$("#reels-result-title");
+    const tag = A.$("#reels-result .tag");
+    if (!box || !out) return;
+    if (titleEl) titleEl.textContent = searchingWeb ? "Pesquisando tendências e criando roteiros…" : "Criando 5 roteiros com IA…";
+    if (tag) tag.textContent = "Aguarde alguns segundos";
+    const card =
+      '<div class="reel-card skeleton-card">' +
+        '<div class="skeleton-line w-55"></div>' +
+        '<div class="skeleton-line w-90"></div>' +
+        '<div class="skeleton-line w-75"></div>' +
+      "</div>";
+    out.innerHTML = card + card + card;
+    box.classList.remove("hidden");
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
   async function runCaption(input) {
     const business = ensureCanGenerate();
     if (!business) return;
@@ -260,7 +310,8 @@ const SFGenerator = (function () {
       const btn = A.$('#caption-form button[type="submit"]');
       const original = btn.textContent;
       btn.disabled = true;
-      btn.textContent = input.useWebSearch ? "🔎 Pesquisando e gerando com IA…" : "⏳ Gerando com IA…";
+      btn.textContent = input.useWebSearch ? "Pesquisando e gerando com IA…" : "Gerando com IA…";
+      showCaptionSkeleton(input.useWebSearch);
       try {
         const res = await SFSupabase.generateWithAI("caption", business, input);
         lastCaptionResult = res.data;
@@ -275,6 +326,7 @@ const SFGenerator = (function () {
           "success"
         );
       } catch (err) {
+        if (!lastCaptionResult) A.$("#caption-result").classList.add("hidden");
         A.toast(err.message, "error");
       } finally {
         btn.disabled = false;
@@ -432,7 +484,8 @@ const SFGenerator = (function () {
       const btn = A.$('#reels-form button[type="submit"]');
       const original = btn.textContent;
       btn.disabled = true;
-      btn.textContent = input.useWebSearch ? "🔎 Pesquisando e gerando com IA…" : "⏳ Gerando com IA…";
+      btn.textContent = input.useWebSearch ? "Pesquisando e gerando com IA…" : "Gerando com IA…";
+      showReelsSkeleton(input.useWebSearch);
       try {
         const res = await SFSupabase.generateWithAI("reels", business, input);
         lastReels = (res.data && res.data.reels) || [];
@@ -447,6 +500,7 @@ const SFGenerator = (function () {
           "success"
         );
       } catch (err) {
+        if (!lastReels.length) A.$("#reels-result").classList.add("hidden");
         A.toast(err.message, "error");
       } finally {
         btn.disabled = false;
