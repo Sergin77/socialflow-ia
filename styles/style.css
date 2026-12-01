@@ -939,6 +939,49 @@ input:focus, select:focus, textarea:focus {
 .reel-card dt { color: var(--azul); font-size: 0.8rem; font-weight: 700; }
 .reel-card dd { margin: 0 0 8px; }
 
+/* Checkbox de pesquisa na web e bloco de fontes */
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--texto);
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-sm);
+  background: var(--superficie-2);
+}
+.checkbox-field input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--roxo);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.ai-sources {
+  margin-top: 14px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-sm);
+  background: var(--superficie-2);
+}
+.ai-sources ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ai-sources a {
+  color: var(--azul);
+  font-size: 0.85rem;
+  text-decoration: none;
+  word-break: break-word;
+}
+.ai-sources a:hover { text-decoration: underline; }
+
 /* ---------- Calendário de 7 dias ---------- */
 .calendar-week {
   display: grid;
