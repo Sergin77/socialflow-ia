@@ -2311,3 +2311,25 @@ html[data-theme="light"] .skeleton-box {
   .skeleton-line, .skeleton-box, .view.active, .btn-pulse-ok,
   .plan-card.plan-featured, .cta-banner { animation: none !important; }
 }
+
+/* Gerador de Bio (editor + contador de limite) */
+.bio-editor {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--borda-sutil);
+  background: var(--bg-deep);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.bio-editor:focus {
+  outline: none;
+  border-color: var(--roxo);
+}
+.bio-count.is-over {
+  background: rgba(248, 113, 113, 0.2) !important;
+  color: var(--erro) !important;
+}
