@@ -71,6 +71,31 @@
     ]
   };
 
+  function animateNumber(el, target) {
+    if (!el) return;
+    const end = Number(target) || 0;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || end <= 0) {
+      el.textContent = String(end);
+      return;
+    }
+    const start = Number(el.dataset.lastVal || 0);
+    el.dataset.lastVal = String(end);
+    if (start === end) {
+      el.textContent = String(end);
+      return;
+    }
+    const duration = 480;
+    const t0 = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(start + (end - start) * eased));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
   function renderDashboard() {
     const posts = SFStore.getPosts();
     const business = SFStore.getBusiness();
@@ -85,10 +110,10 @@
     }).length;
     const published = posts.filter(function (p) { return p.status === "publicado"; }).length;
 
-    A.$("#stat-total").textContent = posts.length;
-    A.$("#stat-week").textContent = scheduledThisWeek;
-    A.$("#stat-published").textContent = published;
-    A.$("#stat-left").textContent = SFStore.getRemaining();
+    animateNumber(A.$("#stat-total"), posts.length);
+    animateNumber(A.$("#stat-week"), scheduledThisWeek);
+    animateNumber(A.$("#stat-published"), published);
+    animateNumber(A.$("#stat-left"), SFStore.getRemaining());
 
     A.$("#dash-no-business").classList.toggle("hidden", Boolean(business));
 
