@@ -242,9 +242,18 @@
             </select>
           </div>
 
-          <div class="field">
-            <label for="cap-notes">Detalhe ou diferencial (opcional)</label>
-            <input id="cap-notes" name="notes" maxlength="140" placeholder="Ex.: sabor novo, horário livre na quinta">
+          <div class="field field-full">
+            <label for="cap-notes">O que você quer pedir para a IA? (opcional)</label>
+            <textarea id="cap-notes" name="notes" rows="3" maxlength="500"
+              placeholder="Ex.: falar do novo bolo de pistache, avisar que temos horários livres na quinta à tarde, usar um tom acolhedor para clientes do bairro…"></textarea>
+            <span class="field-hint">Quanto mais específico você for (tema, diferencial, público, horário ou estilo), mais a IA adapta o texto ao seu pedido.</span>
+          </div>
+
+          <div class="field field-full">
+            <label class="checkbox-field" for="cap-web-search">
+              <input type="checkbox" id="cap-web-search" name="useWebSearch" checked>
+              <span>Pesquisar na internet antes de escrever (tendências, dúvidas reais e contexto atual)</span>
+            </label>
           </div>
         </div>
 
@@ -306,8 +315,17 @@
             <span class="field-error" data-error-for="reel-product"></span>
           </div>
           <div class="field field-full">
-            <label for="reel-notes">Detalhe ou diferencial (opcional)</label>
-            <input id="reel-notes" name="notes" maxlength="140" placeholder="Ex.: mostrar bastidores da equipe, foco em fim de semana">
+            <label for="reel-notes">O que você quer pedir para a IA? (opcional)</label>
+            <textarea id="reel-notes" name="notes" rows="3" maxlength="500"
+              placeholder="Ex.: mostrar bastidores da equipe, responder a dúvida mais comum dos clientes, foco em agendamentos para o fim de semana…"></textarea>
+            <span class="field-hint">A IA usa essas instruções como prioridade para montar os 5 roteiros.</span>
+          </div>
+
+          <div class="field field-full">
+            <label class="checkbox-field" for="reel-web-search">
+              <input type="checkbox" id="reel-web-search" name="useWebSearch" checked>
+              <span>Pesquisar na internet antes de criar os roteiros (tendências e dúvidas atuais do segmento)</span>
+            </label>
           </div>
         </div>
         <div class="form-actions">
