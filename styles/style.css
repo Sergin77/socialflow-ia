@@ -2163,3 +2163,151 @@ html[data-theme="light"] .bento-chip { color: #0284C7; }
     animation: none !important;
   }
 }
+
+
+/* =========================================================
+   SocialFlow AI — Efeitos Extras (v3.5)
+   1. Scroll Reveal em cascata
+   2. Login v3 com aurora + vidro fosco + borda luminosa
+   3. Skeleton Shimmer durante geração com IA
+   4. Transição suave de telas no App + micro-pulso ao copiar
+   5. Filete de luz animado (Border Beam) no Plano Pro e CTA
+   ========================================================= */
+
+/* 1. Scroll Reveal em cascata */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s cubic-bezier(.2, .8, .2, 1), transform 0.55s cubic-bezier(.2, .8, .2, 1);
+}
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 2. Tela de Login v3 */
+body.auth-page.hero-stage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+}
+.auth-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 460px;
+  padding: 1.5px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(113, 92, 245, 0.7), rgba(69, 184, 245, 0.45) 50%, rgba(182, 193, 216, 0.16));
+  box-shadow: var(--sombra-pro), 0 0 54px rgba(113, 92, 245, 0.18);
+}
+.auth-frame .auth-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: 20.5px;
+  border: none;
+  background: rgba(17, 25, 48, 0.90);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+html[data-theme="light"] .auth-frame .auth-card {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+/* 3. Skeleton Shimmer enquanto a IA pesquisa e escreve */
+.skeleton-card {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--superficie-2);
+  border: 1px solid var(--borda-sutil);
+}
+.skeleton-line,
+.skeleton-box {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    rgba(182, 193, 216, 0.08) 25%,
+    rgba(113, 92, 245, 0.22) 50%,
+    rgba(182, 193, 216, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: sfSkeleton 1.4s ease-in-out infinite;
+}
+html[data-theme="light"] .skeleton-line,
+html[data-theme="light"] .skeleton-box {
+  background: linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.06) 25%,
+    rgba(113, 92, 245, 0.16) 50%,
+    rgba(15, 23, 42, 0.06) 75%
+  );
+  background-size: 200% 100%;
+}
+.skeleton-line { height: 13px; margin-bottom: 10px; }
+.skeleton-box { height: 130px; margin: 12px 0; }
+.skeleton-spacer { height: 12px; }
+.skeleton-line.w-35 { width: 35%; }
+.skeleton-line.w-40 { width: 40%; }
+.skeleton-line.w-50 { width: 50%; }
+.skeleton-line.w-55 { width: 55%; }
+.skeleton-line.w-70 { width: 70%; }
+.skeleton-line.w-75 { width: 75%; }
+.skeleton-line.w-80 { width: 80%; }
+.skeleton-line.w-85 { width: 85%; }
+.skeleton-line.w-90 { width: 90%; }
+.skeleton-line.w-95 { width: 95%; }
+@keyframes sfSkeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* 4. Transição suave entre abas do App + pulso ao copiar */
+.view.active {
+  animation: sfViewIn 0.24s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes sfViewIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.btn-pulse-ok {
+  border-color: var(--sucesso) !important;
+  color: var(--sucesso) !important;
+  animation: sfPulseOk 0.55s ease;
+}
+@keyframes sfPulseOk {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+  50% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+/* 5. Filete de luz animado (Border Beam) no Plano Pro e CTA Banner */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.plan-card.plan-featured,
+.cta-banner {
+  position: relative;
+  border: 1.5px solid transparent;
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+  background-image:
+    linear-gradient(135deg, rgba(113, 92, 245, 0.14), var(--superficie) 55%, rgba(69, 184, 245, 0.10)),
+    conic-gradient(from var(--beam-angle), transparent 0deg, #715CF5 70deg, #45B8F5 130deg, transparent 210deg, transparent 360deg);
+  animation: sfBorderBeam 6s linear infinite;
+}
+@keyframes sfBorderBeam {
+  to { --beam-angle: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll { opacity: 1; transform: none; transition: none; }
+  .skeleton-line, .skeleton-box, .view.active, .btn-pulse-ok,
+  .plan-card.plan-featured, .cta-banner { animation: none !important; }
+}
