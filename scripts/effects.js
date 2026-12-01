@@ -20,6 +20,39 @@
     });
   }
 
+  /* ---------- 1B. Scroll Reveal em cascata (Landing Page) ---------- */
+  const revealTargets = document.querySelectorAll(
+    ".bento-card, .steps .step, .plan-card, .faq-item, .cta-banner"
+  );
+  if (revealTargets.length && !prefersReduced && "IntersectionObserver" in window) {
+    revealTargets.forEach(function (el, idx) {
+      el.classList.add("reveal-on-scroll");
+      el.style.transitionDelay = ((idx % 4) * 65) + "ms";
+    });
+    const observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+    );
+    revealTargets.forEach(function (el) { observer.observe(el); });
+  }
+
+  /* ---------- 1C. Micro-pulso visual ao clicar em Copiar ---------- */
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest && e.target.closest(".btn-copy-inline, #caption-copy, #caption-copy-top, [data-reel-action='copy'], [data-copy-reply]");
+    if (!btn) return;
+    btn.classList.remove("btn-pulse-ok");
+    void btn.offsetWidth;
+    btn.classList.add("btn-pulse-ok");
+    setTimeout(function () { btn.classList.remove("btn-pulse-ok"); }, 650);
+  });
+
   /* ---------- 2. Tilt 3D suave no Showcase do Hero ---------- */
   const tiltCard = document.getElementById("hero-tilt-card");
   if (tiltCard && !prefersReduced) {
