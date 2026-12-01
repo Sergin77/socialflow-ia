@@ -141,6 +141,8 @@
 
     const product = A.$("#week-product").value.trim();
     const goal = A.$("#week-goal").value;
+    const notes = A.$("#week-notes") ? A.$("#week-notes").value.trim() : "";
+    const useWebSearch = A.$("#week-web-search") ? A.$("#week-web-search").checked : false;
     const niche = SFGenerator.getNiche(business.niche);
     const platform = SFStore.getSettings().defaultPlatform;
 
@@ -148,9 +150,16 @@
       const btn = A.$('#week-plan-form button[type="submit"]');
       const original = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "⏳ Planejando com IA…";
+      btn.textContent = useWebSearch ? "Pesquisando e montando 7 dias…" : "Montando semana com IA…";
       try {
-        const res = await SFSupabase.generateWithAI("calendar", business, { product: product, goal: goal });
+        const res = await SFSupabase.generateWithAI("calendar", business, {
+          niche: business.niche,
+          nicheLabel: niche ? niche.label : business.niche,
+          product: product,
+          goal: goal,
+          notes: notes,
+          useWebSearch: useWebSearch
+        });
         const days = (res.data && res.data.days) || [];
         days.slice(0, 7).forEach(function (day, i) {
           SFStore.addPost({
@@ -167,7 +176,12 @@
         });
         if (res.usage) SFStore.setUsageFromServer(res.usage.plan, res.usage.used);
         else SFStore.logUsage("calendar");
-        A.toast("Semana planejada com IA! Revise cada item antes de publicar.", "success");
+        A.toast(
+          res.searchedWeb
+            ? "Semana planejada com IA + pesquisa na web! Clique nos dias para editar."
+            : "Semana planejada com IA! Revise cada item antes de publicar.",
+          "success"
+        );
         A.refresh();
       } catch (err) {
         A.toast(err.message, "error");
@@ -251,6 +265,18 @@
     link.click();
     URL.revokeObjectURL(url);
     A.toast("Calendário baixado em .txt!", "success");
+  }
+
+  function getPeriodDays() {
+    const list = [];
+    let startDate = weekStart;
+    let totalDays = 7;
+    if (viewMode === "month") {
+      startDate = new Date(monthRef.getFullYear(), monthRef.getMonth(), 1);
+      totalDays = new Date(monthRef.getFullYear(), monthRef.getMonth() + 1, 0).getDate();
+    }
+    for (let i = 0; i < totalDays; i++) list.push(A.addDays(startDate, i));
+    return list;
   }
 
   function downloadPeriodCsv() {
