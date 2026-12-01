@@ -1,10 +1,75 @@
 /* =========================================================
    SocialFlow AI — Dashboard (dashboard.js)
-   Mostra números de resumo e os itens mais recentes.
+   Mostra números de resumo, ideias rápidas, datas
+   comemorativas do mês e itens recentes.
    ========================================================= */
 
 (function () {
   const A = SFApp;
+
+  // Principais datas comerciais no Brasil por mês (1 = Janeiro ... 12 = Dezembro)
+  const COMMEMORATIVE_DATES = {
+    1: [
+      { day: "01/01", name: "Ano Novo", angle: "Boas-vindas ao novo ano, horários de retorno e convite para começar bem." },
+      { day: "15/01", name: "Volta às aulas / Rotina", angle: "Organização da rotina de janeiro e praticidade para o dia a dia." },
+      { day: "30/01", name: "Liquidação de Verão", angle: "Destaque de serviços ou itens ideais para o verão e fim de mês." }
+    ],
+    2: [
+      { day: "14/02", name: "Pré-Carnaval", angle: "Preparação para o feriado: cuidados, horários especiais e reservas antecipadas." },
+      { day: "20/02", name: "Carnaval", angle: "Aviso de funcionamento no feriado e conteúdo leve de bastidores." },
+      { day: "28/02", name: "Retomada pós-feriado", angle: "Convite para colocar os cuidados e pedidos em dia após o Carnaval." }
+    ],
+    3: [
+      { day: "08/03", name: "Dia Internacional da Mulher", angle: "Homenagem genuína às clientes e profissionais, sem clichês vazios." },
+      { day: "15/03", name: "Dia do Consumidor", angle: "Agradecimento aos clientes do bairro e destaque do seu principal diferencial." },
+      { day: "20/03", name: "Início do Outono", angle: "Novidades da estação e cuidados recomendados para a mudança de clima." }
+    ],
+    4: [
+      { day: "07/04", name: "Dia Mundial da Saúde", angle: "Dica prática de bem-estar e autocuidado ligada ao seu segmento." },
+      { day: "15/04", name: "Semana da Páscoa", angle: "Encomendas, horários especiais e ideias para presentear ou celebrar." },
+      { day: "28/04", name: "Dia da Sogra / Família", angle: "Post descontraído de relacionamento para gerar comentários no perfil." }
+    ],
+    5: [
+      { day: "01/05", name: "Dia do Trabalho", angle: "Bastidores da equipe e valorização de quem faz o negócio acontecer." },
+      { day: "2º Dom", name: "Dia das Mães", angle: "Sugestões de presentes, agendamentos antecipados e kits especiais." },
+      { day: "25/05", name: "Dia do Orgulho Nerd / Criativo", angle: "Conteúdo leve e curioso para engajar o público nas redes." }
+    ],
+    6: [
+      { day: "12/06", name: "Dia dos Namorados", angle: "Ideias para presentear ou aproveitar a dois, com chamada para reserva." },
+      { day: "21/06", name: "Início do Inverno", angle: "Cuidados, sabores ou novidades perfeitas para os dias mais frios." },
+      { day: "24/06", name: "Festas Juninas", angle: "Clima junino nos bastidores, enquete nos Stories e produtos temáticos." }
+    ],
+    7: [
+      { day: "10/07", name: "Férias de Julho", angle: "Dicas e soluções práticas para quem está em casa ou viajando em julho." },
+      { day: "20/07", name: "Dia do Amigo", angle: "Post para marcar um amigo nos comentários e trazer novos seguidores." },
+      { day: "26/07", name: "Dia dos Avós", angle: "Conteúdo afetivo celebrando famílias e gerações." }
+    ],
+    8: [
+      { day: "2º Dom", name: "Dia dos Pais", angle: "Sugestões de presentes e serviços sob medida para homenagear os pais." },
+      { day: "15/08", name: "Dia da Gestante / Família", angle: "Atendimento acolhedor e orientações úteis para o público." },
+      { day: "29/08", name: "Fim de mês / Planejamento", angle: "Convite para agendar com calma antes da virada do mês." }
+    ],
+    9: [
+      { day: "07/09", name: "Feriado de 7 de Setembro", angle: "Horários de funcionamento no feriado e convite para aproveitar o descanso." },
+      { day: "15/09", name: "Dia do Cliente", angle: "Reconhecimento a quem compra local e convite para avaliação ou indicação." },
+      { day: "22/09", name: "Início da Primavera", angle: "Renovação, novidades leves e cores da nova estação." }
+    ],
+    10: [
+      { day: "01/10", name: "Outubro Rosa", angle: "Mensagem informativa de conscientização e cuidado preventivo." },
+      { day: "12/10", name: "Dia das Crianças", angle: "Sugestões criativas para famílias e lembranças especiais." },
+      { day: "15/10", name: "Dia dos Professores", angle: "Homenagem aos professores e ideias de mimos para agradecer." }
+    ],
+    11: [
+      { day: "01/11", name: "Novembro Azul", angle: "Conteúdo educativo de cuidado preventivo com tom respeitoso." },
+      { day: "15/11", name: "Esquenta Black Friday", angle: "Antecipe os destaques do mês e convide clientes para a lista VIP no WhatsApp." },
+      { day: "Últ. Sex", name: "Black Friday", angle: "Divulgação clara e honesta das condições especiais informadas pelo negócio." }
+    ],
+    12: [
+      { day: "10/12", name: "Agenda de Fim de Ano", angle: "Aviso de horários disponíveis antes do Natal para evitar correria de última hora." },
+      { day: "25/12", name: "Natal", angle: "Mensagem calorosa de agradecimento aos clientes e horários especiais." },
+      { day: "31/12", name: "Retrospectiva e Ano Novo", angle: "Agradecimento pelo ano, bastidores marcantes e planos para o próximo ano." }
+    ]
+  };
 
   function renderDashboard() {
     const posts = SFStore.getPosts();
@@ -33,10 +98,11 @@
       (name ? "Olá, " + name + "! " : "") + "Resumo do seu marketing nesta semana.";
 
     // Ideias rápidas para hoje (1 clique preenche o gerador)
+    const nicheId = business ? business.niche : "barbearia";
+    const niche = DEMO_CONTENT.niches.find(function (n) { return n.id === nicheId; }) || DEMO_CONTENT.niches[0];
+
     const quickBox = A.$("#quick-ideas-list");
     if (quickBox) {
-      const nicheId = business ? business.niche : "barbearia";
-      const niche = DEMO_CONTENT.niches.find(function (n) { return n.id === nicheId; }) || DEMO_CONTENT.niches[0];
       const ideas = [
         { title: "Atrair novos clientes", desc: niche.sampleProducts[0] || "serviço principal", goal: "atrair" },
         { title: "Dica útil do segmento", desc: niche.sampleProducts[1] || "cuidados no dia a dia", goal: "educar" },
@@ -47,6 +113,28 @@
           '<button type="button" class="quick-idea-btn" data-product="' + A.escapeHtml(item.desc) + '" data-goal="' + item.goal + '">' +
             "<strong>" + A.escapeHtml(item.title) + "</strong>" +
             "<span>Sugestão: " + A.escapeHtml(item.desc) + " →</span>" +
+          "</button>"
+        );
+      }).join("");
+    }
+
+    // Datas comemorativas do mês atual (1 clique preenche o gerador com briefing pronto)
+    const datesBox = A.$("#commemorative-dates-list");
+    const monthTag = A.$("#dates-month-tag");
+    if (datesBox) {
+      const now = new Date();
+      const monthNum = now.getMonth() + 1;
+      const monthName = now.toLocaleDateString("pt-BR", { month: "long" });
+      if (monthTag) monthTag.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+      const listDates = COMMEMORATIVE_DATES[monthNum] || COMMEMORATIVE_DATES[1];
+      const defaultProduct = (niche.sampleProducts && niche.sampleProducts[0]) || "serviço principal";
+
+      datesBox.innerHTML = listDates.map(function (d) {
+        const note = "Post temático para " + d.name + " (" + d.day + "): " + d.angle;
+        return (
+          '<button type="button" class="quick-idea-btn" data-product="' + A.escapeHtml(defaultProduct) + '" data-goal="divulgar" data-notes="' + A.escapeHtml(note) + '">' +
+            "<strong>" + A.escapeHtml(d.day + " · " + d.name) + "</strong>" +
+            "<span>" + A.escapeHtml(d.angle) + " →</span>" +
           "</button>"
         );
       }).join("");
@@ -68,17 +156,24 @@
     list.innerHTML = posts.slice(0, 5).map(function (p) { return A.renderPostItem(p); }).join("");
   }
 
-  const quickList = A.$("#quick-ideas-list");
-  if (quickList) {
-    quickList.addEventListener("click", function (event) {
-      const btn = event.target.closest(".quick-idea-btn");
-      if (!btn) return;
-      if (typeof SFGenerator !== "undefined" && SFGenerator.prefillCaption) {
-        SFGenerator.prefillCaption({ product: btn.dataset.product, goal: btn.dataset.goal });
-      }
-      window.location.hash = "legendas";
-    });
+  function handleQuickClick(event) {
+    const btn = event.target.closest(".quick-idea-btn");
+    if (!btn) return;
+    if (typeof SFGenerator !== "undefined" && SFGenerator.prefillCaption) {
+      SFGenerator.prefillCaption({
+        product: btn.dataset.product,
+        goal: btn.dataset.goal,
+        notes: btn.dataset.notes || ""
+      });
+    }
+    window.location.hash = "legendas";
   }
+
+  const quickList = A.$("#quick-ideas-list");
+  if (quickList) quickList.addEventListener("click", handleQuickClick);
+
+  const datesList = A.$("#commemorative-dates-list");
+  if (datesList) datesList.addEventListener("click", handleQuickClick);
 
   A.onShow("dashboard", renderDashboard);
 })();
