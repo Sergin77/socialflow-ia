@@ -58,8 +58,23 @@
       <button class="btn btn-secondary btn-sm menu-toggle" id="menu-toggle" aria-label="Abrir menu">☰</button>
       <h1 id="page-title">Dashboard</h1>
       <button type="button" class="btn btn-secondary btn-sm" id="theme-toggle" aria-label="Mudar para tema claro"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="6.34" y1="17.66" x2="4.93" y2="19.07"/><line x1="19.07" y1="4.93" x2="17.66" y2="6.34"/></svg></button>
+      <span class="mode-badge is-demo" id="mode-status-badge">● Modo demonstração</span>
       <span class="business-chip" id="business-chip">Nenhuma empresa cadastrada</span>
     </header>
+
+    <!-- Banner de migração assistida localStorage -> Supabase (com consentimento LGPD) -->
+    <div class="card migration-banner hidden" id="migration-banner" role="region" aria-label="Migração de dados locais">
+      <div class="migration-banner-body">
+        <div>
+          <strong>Encontramos dados salvos localmente neste navegador</strong>
+          <p class="small muted" id="migration-summary" style="margin: 4px 0 0;">Você deseja importar esses dados para sua conta na nuvem?</p>
+        </div>
+        <div class="form-actions" style="margin: 0;">
+          <button type="button" class="btn btn-primary btn-sm" id="migration-accept">Autorizar migração</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="migration-dismiss">Agora não</button>
+        </div>
+      </div>
+    </div>
 
     <!-- ========== TELA: DASHBOARD ========== -->
     <section class="view" id="view-dashboard" data-title="Dashboard">
@@ -750,6 +765,7 @@
           e eles somem se você limpar os dados do navegador.
         </p>
         <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="set-export-json">Exportar meus dados (.json)</button>
           <button type="button" class="btn btn-secondary" id="set-load-demo">📥 Carregar exemplos</button>
           <button type="button" class="btn btn-secondary" id="set-reset-usage">🔁 Zerar contador de gerações</button>
           <button type="button" class="btn btn-danger" id="set-clear">🗑️ Apagar todos os dados</button>
