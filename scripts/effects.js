@@ -55,6 +55,11 @@
 
   /* ---------- 1D. Efeitos exclusivos da Página Inicial ---------- */
   if (document.body.classList.contains("landing")) {
+    // Contagem dinâmica de segmentos derivada do catálogo único (Etapa A)
+    const segCountEl = document.getElementById("home-segment-count");
+    if (segCountEl && typeof DEMO_CONTENT !== "undefined" && Array.isArray(DEMO_CONTENT.niches)) {
+      segCountEl.textContent = String(DEMO_CONTENT.niches.length);
+    }
     // Barra de progresso luminosa no topo
     const bar = document.createElement("div");
     bar.className = "scroll-progress";
