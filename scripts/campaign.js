@@ -68,6 +68,11 @@
       ? '<div class="strategy-box" style="grid-column: 1 / -1;"><strong>Por que essa sequência funciona?</strong> ' + A.escapeHtml(camp.why) + "</div>"
       : "";
 
+    const biz = SFStore.getBusiness();
+    const checklistHtml = (typeof SFGenerator !== "undefined" && SFGenerator.renderReviewChecklistHtml)
+      ? '<div style="grid-column: 1 / -1;">' + SFGenerator.renderReviewChecklistHtml(biz ? biz.niche : "") + "</div>"
+      : "";
+
     out.innerHTML = whyHtml + pieces.map(function (p) {
       const d = p.data || {};
       return (
@@ -82,7 +87,7 @@
           "</div>" +
         "</article>"
       );
-    }).join("");
+    }).join("") + checklistHtml;
 
     box.classList.remove("hidden");
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
