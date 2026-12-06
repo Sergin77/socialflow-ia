@@ -10,7 +10,7 @@
 
 const SFApp = (function () {
   const D = DEMO_CONTENT;
-  const VIEWS = ["dashboard", "empresa", "estrategista", "consultor", "diagnostico", "legendas", "campanha", "multiplicador", "avaliador", "ofertas", "reels", "card", "bio", "respostas", "calendario", "historico", "configuracoes"];
+  const VIEWS = ["dashboard", "empresa", "estrategista", "consultor", "diagnostico", "equipe", "local", "simulador", "legendas", "campanha", "multiplicador", "avaliador", "ofertas", "reels", "card", "bio", "respostas", "calendario", "historico", "configuracoes"];
   const renderers = {};      // funções que desenham cada tela
   let currentView = "dashboard";
   let loadingRemote = false;
