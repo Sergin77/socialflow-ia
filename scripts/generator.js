@@ -379,6 +379,17 @@ const SFGenerator = (function () {
 
   function onCaptionSubmit(event) {
     event.preventDefault();
+    const isSimple = A.$("#caption-form") && A.$("#caption-form").classList.contains("is-simple-mode");
+    const business = SFStore.getBusiness();
+    if (isSimple) {
+      if (business) {
+        if (A.$("#cap-niche") && !A.$("#cap-niche").value) A.$("#cap-niche").value = business.niche;
+        if (A.$("#cap-tone") && !A.$("#cap-tone").value) A.$("#cap-tone").value = business.tone;
+      }
+      if (A.$("#cap-goal") && !A.$("#cap-goal").value) A.$("#cap-goal").value = "divulgar";
+      if (A.$("#cap-platform") && !A.$("#cap-platform").value) A.$("#cap-platform").value = SFStore.getSettings().defaultPlatform || "Instagram";
+      if (A.$("#cap-format") && !A.$("#cap-format").value) A.$("#cap-format").value = "feed";
+    }
     const ok = A.validate([
       { id: "cap-niche", message: "Escolha o segmento." },
       { id: "cap-product", message: "Informe o produto ou serviço.", min: 2 },
@@ -399,6 +410,7 @@ const SFGenerator = (function () {
       platform: A.$("#cap-platform").value,
       tone: A.$("#cap-tone").value,
       format: A.$("#cap-format").value,
+      funnel: A.$("#cap-funnel") ? A.$("#cap-funnel").value : "",
       length: A.$("#cap-length") ? A.$("#cap-length").value : "media",
       notes: A.$("#cap-notes") ? A.$("#cap-notes").value.trim() : "",
       useWebSearch: A.$("#cap-web-search") ? A.$("#cap-web-search").checked : false
@@ -418,6 +430,7 @@ const SFGenerator = (function () {
   }
 
   function renderCaptionView() {
+    if (typeof SFContext !== "undefined") SFContext.renderBanner("cap-context-banner");
     const business = SFStore.getBusiness();
     if (business) {
       setDefault("cap-niche", business.niche);
@@ -538,6 +551,7 @@ const SFGenerator = (function () {
       nicheLabel: nicheObj ? nicheObj.label : nicheId,
       goal: A.$("#reel-goal").value,
       product: A.$("#reel-product").value.trim(),
+      style: A.$("#reel-style") ? A.$("#reel-style").value : "variado",
       notes: A.$("#reel-notes") ? A.$("#reel-notes").value.trim() : "",
       useWebSearch: A.$("#reel-web-search") ? A.$("#reel-web-search").checked : false
     };
@@ -732,11 +746,44 @@ const SFGenerator = (function () {
       }));
     });
   }
+  if (A.$("#caption-to-stories")) {
+    A.$("#caption-to-stories").addEventListener("click", function () {
+      if (!lastCaptionInput) return;
+      if (A.$("#cap-format")) A.$("#cap-format").value = "stories";
+      runCaption(Object.assign({}, lastCaptionInput, {
+        format: "stories",
+        refine: "Adapte este mesmo tema para uma sequência prática de 3 Stories com enquete e convite direto"
+      }));
+    });
+  }
+  if (A.$("#caption-to-reels")) {
+    A.$("#caption-to-reels").addEventListener("click", function () {
+      if (!lastCaptionInput) return;
+      if (A.$("#reel-niche")) A.$("#reel-niche").value = lastCaptionInput.niche || "";
+      if (A.$("#reel-goal")) A.$("#reel-goal").value = lastCaptionInput.goal || "divulgar";
+      if (A.$("#reel-product")) A.$("#reel-product").value = lastCaptionInput.product || "";
+      if (A.$("#reel-notes")) A.$("#reel-notes").value = lastCaptionInput.notes || (lastCaptionResult ? lastCaptionResult.title : "");
+      window.location.hash = "reels";
+      A.toast("Tema levado para Ideias para Reels! Clique em gerar.", "success");
+    });
+  }
+  if (A.$("#cap-mode-tabs")) {
+    A.$("#cap-mode-tabs").addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-cap-mode]");
+      if (!btn) return;
+      const simple = btn.dataset.capMode === "simple";
+      A.$all("#cap-mode-tabs .tab").forEach(function (t) { t.classList.toggle("active", t === btn); });
+      if (A.$("#caption-form")) A.$("#caption-form").classList.toggle("is-simple-mode", simple);
+    });
+  }
   A.$("#reels-form").addEventListener("submit", onReelsSubmit);
   A.$("#reels-output").addEventListener("click", onReelsClick);
 
   A.onShow("legendas", renderCaptionView);
-  A.onShow("reels", renderReelsView);
+  A.onShow("reels", function () {
+    if (typeof SFContext !== "undefined") SFContext.renderBanner("reel-context-banner");
+    renderReelsView();
+  });
 
   // Usado pelo calendário, dashboard e campanha
   return { fill, pick, buildVars, getNiche, ensureCanGenerate, prefillCaption, renderReviewChecklistHtml };
