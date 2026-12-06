@@ -272,6 +272,11 @@ const SFApp = (function () {
     if ($("#biz-city")) $("#biz-city").value = active ? (active.city || "") : "";
     if ($("#biz-hours")) $("#biz-hours").value = active ? (active.hours || "") : "";
     if ($("#biz-contact")) $("#biz-contact").value = active ? (active.contact || "") : "";
+    if ($("#biz-differentials")) $("#biz-differentials").value = active ? (active.differentials || "") : "";
+    if ($("#biz-goal")) $("#biz-goal").value = active ? (active.mainGoal || "") : "";
+    if ($("#biz-socials")) $("#biz-socials").value = active ? (active.socials || "") : "";
+    if ($("#biz-capacity")) $("#biz-capacity").value = active ? (active.weeklyCapacity || 3) : 3;
+    if ($("#biz-brand-color")) $("#biz-brand-color").value = active ? (active.brandColor || "#715CF5") : "#715CF5";
     $("#biz-description").value = active ? active.description : "";
     if ($("#biz-delete")) $("#biz-delete").classList.toggle("hidden", !active || list.length <= 1);
     updateDescCount();
@@ -363,7 +368,12 @@ const SFApp = (function () {
     const bizExtras = {
       city: $("#biz-city") ? $("#biz-city").value.trim() : "",
       hours: $("#biz-hours") ? $("#biz-hours").value.trim() : "",
-      contact: $("#biz-contact") ? $("#biz-contact").value.trim() : ""
+      contact: $("#biz-contact") ? $("#biz-contact").value.trim() : "",
+      differentials: $("#biz-differentials") ? $("#biz-differentials").value.trim() : "",
+      mainGoal: $("#biz-goal") ? $("#biz-goal").value.trim() : "",
+      socials: $("#biz-socials") ? $("#biz-socials").value.trim() : "",
+      weeklyCapacity: $("#biz-capacity") ? Number($("#biz-capacity").value) || 3 : 3,
+      brandColor: $("#biz-brand-color") ? $("#biz-brand-color").value : "#715CF5"
     };
 
     if (typeof SFSupabase !== "undefined" && SFSupabase.isEnabled()) {
