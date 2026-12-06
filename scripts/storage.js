@@ -115,6 +115,11 @@ const SFStore = (function () {
           city: b.extras.city || "",
           hours: b.extras.hours || "",
           contact: b.extras.contact || "",
+          differentials: b.extras.differentials || "",
+          mainGoal: b.extras.mainGoal || "",
+          brandColor: b.extras.brandColor || "#715CF5",
+          socials: b.extras.socials || "",
+          weeklyCapacity: Math.max(1, Math.min(14, Number(b.extras.weeklyCapacity) || 3)),
           catalog: Array.isArray(b.extras.catalog) ? clone(b.extras.catalog).slice(0, 10) : []
         };
       }
@@ -126,13 +131,22 @@ const SFStore = (function () {
 
   function getBusinessExtras(id) {
     if (!id || !state.bizExtras || !state.bizExtras[id]) {
-      return { city: "", hours: "", contact: "", catalog: [] };
+      return {
+        city: "", hours: "", contact: "",
+        differentials: "", mainGoal: "", brandColor: "#715CF5", socials: "", weeklyCapacity: 3,
+        catalog: []
+      };
     }
     const ex = state.bizExtras[id];
     return {
       city: ex.city || "",
       hours: ex.hours || "",
       contact: ex.contact || "",
+      differentials: ex.differentials || "",
+      mainGoal: ex.mainGoal || "",
+      brandColor: ex.brandColor || "#715CF5",
+      socials: ex.socials || "",
+      weeklyCapacity: Math.max(1, Math.min(14, Number(ex.weeklyCapacity) || 3)),
       catalog: Array.isArray(ex.catalog) ? clone(ex.catalog) : []
     };
   }
@@ -145,6 +159,11 @@ const SFStore = (function () {
       city: extras.city !== undefined ? String(extras.city).trim().slice(0, 80) : prev.city,
       hours: extras.hours !== undefined ? String(extras.hours).trim().slice(0, 80) : prev.hours,
       contact: extras.contact !== undefined ? String(extras.contact).trim().slice(0, 120) : prev.contact,
+      differentials: extras.differentials !== undefined ? String(extras.differentials).trim().slice(0, 200) : prev.differentials,
+      mainGoal: extras.mainGoal !== undefined ? String(extras.mainGoal).trim().slice(0, 120) : prev.mainGoal,
+      brandColor: extras.brandColor !== undefined ? String(extras.brandColor).trim().slice(0, 20) : prev.brandColor,
+      socials: extras.socials !== undefined ? String(extras.socials).trim().slice(0, 100) : prev.socials,
+      weeklyCapacity: extras.weeklyCapacity !== undefined ? Math.max(1, Math.min(14, Number(extras.weeklyCapacity) || 3)) : prev.weeklyCapacity,
       catalog: Array.isArray(extras.catalog) ? clone(extras.catalog).slice(0, 10) : prev.catalog
     };
     state.bizExtras[id] = merged;
