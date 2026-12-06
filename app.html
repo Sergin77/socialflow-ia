@@ -32,6 +32,9 @@
       <li><button class="nav-item" data-view="dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>Dashboard</button></li>
       <li><button class="nav-item" data-view="legendas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg></span>Gerar legenda</button></li>
       <li><button class="nav-item" data-view="campanha"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>Campanha completa</button></li>
+      <li><button class="nav-item" data-view="multiplicador"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Multiplicador (6 canais)</button></li>
+      <li><button class="nav-item" data-view="avaliador"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Avaliador (0–100)</button></li>
+      <li><button class="nav-item" data-view="ofertas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>Criador de Ofertas</button></li>
       <li><button class="nav-item" data-view="reels"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 16 12 10 15 10 9"/></svg></span>Ideias para Reels</button></li>
       <li><button class="nav-item" data-view="card"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>Criar Card</button></li>
       <li><button class="nav-item" data-view="bio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Gerador de Bio</button></li>
@@ -153,6 +156,15 @@
           </div>
           <div id="dash-review-list"></div>
         </div>
+      </div>
+
+      <!-- Missões diárias de marketing (02) -->
+      <div class="card spot-card" id="dash-missions-card">
+        <div class="card-header">
+          <h2>Missões de hoje</h2>
+          <span class="tag tag-blue" id="dash-missions-tag">Por empresa · sem duplicar calendário</span>
+        </div>
+        <div class="item-list" id="dash-missions-list"></div>
       </div>
 
       <!-- Meta realista da semana + Medição de oportunidades (P1 + P2) -->
@@ -656,6 +668,128 @@
       </div>
     </section>
 
+    <!-- ========== TELA: MULTIPLICADOR DE CONTEÚDO (03) ========== -->
+    <section class="view" id="view-multiplicador" data-title="Multiplicador de conteúdo">
+      <p class="view-intro">Digite 1 descrição real do seu produto ou serviço e multiplique em versões consistentes para até 6 canais (sem inventar preços ou características).</p>
+      <div id="mult-context-banner" style="margin-bottom: 14px;"></div>
+
+      <form class="card" id="multiply-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="mult-product">Produto ou serviço <span class="required">*</span></label>
+            <input id="mult-product" maxlength="80" placeholder="Ex.: Bolo artesanal de pistache">
+            <span class="field-error" data-error-for="mult-product"></span>
+          </div>
+          <div class="field">
+            <label for="mult-price">Preço ou prazo real (opcional)</label>
+            <input id="mult-price" maxlength="80" placeholder="Ex.: R$ 95 · Encomenda com 24h">
+          </div>
+          <div class="field field-full">
+            <label for="mult-desc">Descrição real ou texto base <span class="required">*</span></label>
+            <textarea id="mult-desc" rows="3" maxlength="500" placeholder="Ex.: Massa fofinha feita no dia com recheio cremoso de pistache. Retirada no Batel de terça a sábado."></textarea>
+            <span class="field-error" data-error-for="mult-desc"></span>
+          </div>
+          <div class="field field-full">
+            <label>Canais desejados</label>
+            <div class="channel-checks" id="mult-channels">
+              <label class="checkbox-field"><input type="checkbox" value="feed" checked><span>Feed Instagram</span></label>
+              <label class="checkbox-field"><input type="checkbox" value="stories" checked><span>3 Stories</span></label>
+              <label class="checkbox-field"><input type="checkbox" value="reels" checked><span>Roteiro Reels</span></label>
+              <label class="checkbox-field"><input type="checkbox" value="carrossel" checked><span>Carrossel</span></label>
+              <label class="checkbox-field"><input type="checkbox" value="facebook" checked><span>Facebook</span></label>
+              <label class="checkbox-field"><input type="checkbox" value="whatsapp" checked><span>WhatsApp</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Multiplicar para os canais selecionados</button>
+        </div>
+      </form>
+
+      <div class="card hidden" id="multiply-result">
+        <div class="card-header">
+          <h2>Versões prontas por canal</h2>
+          <span class="tag" id="multiply-tag">Revisar antes de publicar</span>
+        </div>
+        <div class="item-list" id="multiply-output"></div>
+      </div>
+    </section>
+
+    <!-- ========== TELA: AVALIADOR INTELIGENTE DE CONTEÚDO (04) ========== -->
+    <section class="view" id="view-avaliador" data-title="Avaliador de conteúdo">
+      <p class="view-intro">Cole uma legenda ou texto antes de publicar para receber uma nota editorial de 0 a 100 em 5 critérios e uma versão revisada lado a lado.</p>
+
+      <form class="card" id="eval-form" novalidate>
+        <div class="form-grid">
+          <div class="field field-full">
+            <label for="eval-text">Texto ou legenda para avaliar <span class="required">*</span></label>
+            <textarea id="eval-text" rows="4" maxlength="1500" placeholder="Cole aqui a legenda que você quer melhorar…"></textarea>
+            <span class="field-error" data-error-for="eval-text"></span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Avaliar conteúdo (0–100)</button>
+        </div>
+      </form>
+
+      <div class="card hidden" id="eval-result">
+        <div class="card-header">
+          <h2>Avaliação editorial</h2>
+          <span class="tag tag-blue" id="eval-score-badge">0 / 100</span>
+        </div>
+        <div id="eval-output"></div>
+      </div>
+    </section>
+
+    <!-- ========== TELA: CRIADOR INTELIGENTE DE OFERTAS (05) ========== -->
+    <section class="view" id="view-ofertas" data-title="Criador de ofertas">
+      <p class="view-intro">Estruture combos, lançamentos ou promoções com cálculo exato de desconto e validade real — sem inventar estoque ou margem.</p>
+
+      <form class="card" id="offer-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="offer-product">Produto ou serviço <span class="required">*</span></label>
+            <input id="offer-product" maxlength="80" placeholder="Ex.: Corte + barba, combo pizza + refri">
+            <span class="field-error" data-error-for="offer-product"></span>
+          </div>
+          <div class="field">
+            <label for="offer-type">Formato da oferta</label>
+            <select id="offer-type">
+              <option value="Combo especial">Combo especial</option>
+              <option value="Lançamento">Lançamento</option>
+              <option value="Promoção por período">Promoção por período</option>
+              <option value="Condição para dias de menor movimento">Dias de menor movimento (ter–qui)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="offer-price">Preço original (R$) <span class="required">*</span></label>
+            <input type="number" id="offer-price" min="0" step="0.01" value="100">
+          </div>
+          <div class="field">
+            <label for="offer-discount">Desconto (%)</label>
+            <input type="number" id="offer-discount" min="0" max="90" step="1" value="15">
+          </div>
+          <div class="field">
+            <label for="offer-cost">Custo unitário (R$ · opcional)</label>
+            <input type="number" id="offer-cost" min="0" step="0.01" placeholder="Deixe vazio se não quiser informar">
+          </div>
+          <div class="field">
+            <label for="offer-validity">Validade real da oferta <span class="required">*</span></label>
+            <input id="offer-validity" maxlength="80" placeholder="Ex.: Válido de terça a quinta até 20/12">
+            <span class="field-error" data-error-for="offer-validity"></span>
+          </div>
+          <div class="field field-full">
+            <label for="offer-rules">Restrições ou regras reais (opcional)</label>
+            <input id="offer-rules" maxlength="160" placeholder="Ex.: Apenas para agendamento antecipado pelo WhatsApp; não cumulativo">
+          </div>
+        </div>
+        <div class="strategy-box" id="offer-live-calc" style="margin-top: 14px;"></div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Aprovar e enviar oferta para Campanha Completa →</button>
+        </div>
+      </form>
+    </section>
+
     <!-- ========== TELA: IDEIAS PARA REELS ========== -->
     <section class="view" id="view-reels" data-title="Ideias para Reels">
       <p class="view-intro">Receba 5 ideias de vídeos curtos com gancho, roteiro em cenas, texto na tela, legenda e chamada para ação.</p>
@@ -1134,6 +1268,7 @@
 <script src="scripts/generator.js"></script>
 <script src="scripts/campaign.js"></script>
 <script src="scripts/intelligence.js"></script>
+<script src="scripts/expansion-b.js"></script>
 <script src="scripts/calendar.js"></script>
 <script src="scripts/history.js"></script>
 <script src="scripts/cardmaker.js"></script>
