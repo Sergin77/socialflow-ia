@@ -115,6 +115,43 @@
     animateNumber(A.$("#stat-published"), published);
     animateNumber(A.$("#stat-left"), SFStore.getRemaining());
 
+    // Barra guiada de 3 passos (P0)
+    const guidedBar = A.$("#dash-guided-bar");
+    const guidedTag = A.$("#guided-progress-tag");
+    if (guidedBar) {
+      const s1 = Boolean(business);
+      const s2 = posts.length > 0;
+      const s3 = posts.some(function (p) { return Boolean(p.scheduled_for); });
+      const doneCount = (s1 ? 1 : 0) + (s2 ? 1 : 0) + (s3 ? 1 : 0);
+      if (guidedTag) guidedTag.textContent = doneCount + " de 3 concluídos";
+      const steps = [
+        { ok: s1, num: "1", title: "Cadastrar empresa", sub: "Dados + catálogo real", href: "#empresa" },
+        { ok: s2, num: "2", title: "Gerar 1º conteúdo", sub: "Legenda, Reels ou Campanha", href: "#legendas" },
+        { ok: s3, num: "3", title: "Agendar na semana", sub: "Organizar no calendário", href: "#calendario" }
+      ];
+      guidedBar.innerHTML = steps.map(function (st) {
+        return (
+          '<a href="' + st.href + '" class="guided-step' + (st.ok ? " is-done" : "") + '">' +
+            '<span class="guided-num">' + (st.ok ? "✓" : st.num) + "</span>" +
+            '<div><strong>' + st.title + '</strong><span>' + st.sub + "</span></div>" +
+          "</a>"
+        );
+      }).join("");
+    }
+
+    // Meta realista (3 posts/semana) + Oportunidades registradas (P2)
+    const goalLabel = A.$("#dash-goal-label");
+    const goalBar = A.$("#dash-goal-bar");
+    const weeklyTarget = 3;
+    const weeklyDone = Math.min(weeklyTarget, scheduledThisWeek);
+    if (goalLabel) goalLabel.textContent = scheduledThisWeek + " de " + weeklyTarget + " posts na semana";
+    if (goalBar) goalBar.style.width = Math.round((weeklyDone / weeklyTarget) * 100) + "%";
+
+    const totals = SFStore.getTotalMetrics ? SFStore.getTotalMetrics() : { contacts: 0, clicks: 0, orders: 0 };
+    animateNumber(A.$("#dash-opp-contacts"), totals.contacts);
+    animateNumber(A.$("#dash-opp-clicks"), totals.clicks);
+    animateNumber(A.$("#dash-opp-orders"), totals.orders);
+
     A.$("#dash-no-business").classList.toggle("hidden", Boolean(business));
 
     // Saudação personalizada
