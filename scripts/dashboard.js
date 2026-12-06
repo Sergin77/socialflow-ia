@@ -139,10 +139,10 @@
       }).join("");
     }
 
-    // Meta realista (3 posts/semana) + Oportunidades registradas (P2)
+    // Meta realista (usa capacidade semanal da empresa ou 3 posts/semana) + Oportunidades registradas (P2)
     const goalLabel = A.$("#dash-goal-label");
     const goalBar = A.$("#dash-goal-bar");
-    const weeklyTarget = 3;
+    const weeklyTarget = (business && business.weeklyCapacity) ? Number(business.weeklyCapacity) : 3;
     const weeklyDone = Math.min(weeklyTarget, scheduledThisWeek);
     if (goalLabel) goalLabel.textContent = scheduledThisWeek + " de " + weeklyTarget + " posts na semana";
     if (goalBar) goalBar.style.width = Math.round((weeklyDone / weeklyTarget) * 100) + "%";
@@ -151,6 +151,47 @@
     animateNumber(A.$("#dash-opp-contacts"), totals.contacts);
     animateNumber(A.$("#dash-opp-clicks"), totals.clicks);
     animateNumber(A.$("#dash-opp-orders"), totals.orders);
+
+    // Recomendação do dia (Etapa 02)
+    const recBox = A.$("#dash-daily-rec");
+    if (recBox) {
+      const catItem = business && business.catalog && business.catalog[0];
+      const focusName = catItem ? catItem.name : (niche.sampleProducts[0] || "seu serviço principal");
+      const recGoal = scheduledThisWeek === 0 ? "atrair" : (scheduledThisWeek === 1 ? "educar" : "divulgar");
+      const recTitle = scheduledThisWeek === 0
+        ? "Comece a semana destacando " + focusName
+        : (scheduledThisWeek === 1
+          ? "Publique uma dica rápida sobre " + focusName
+          : "Faça um convite direto para encomendas ou agendamentos de " + focusName);
+      const recDesc = business && business.mainGoal
+        ? "Alinhado à sua meta: " + business.mainGoal + "."
+        : "Manter " + weeklyTarget + " publicações por semana mantém seu negócio presente sem sobrecarregar.";
+      recBox.innerHTML =
+        '<p style="font-weight:700;margin-bottom:6px;">' + A.escapeHtml(recTitle) + "</p>" +
+        '<p class="small muted" style="margin-bottom:12px;">' + A.escapeHtml(recDesc) + "</p>" +
+        '<button type="button" class="btn btn-primary btn-sm quick-idea-btn" data-product="' + A.escapeHtml(focusName) + '" data-goal="' + recGoal + '" data-notes="' + A.escapeHtml(catItem ? (catItem.detail || "") : "") + '">Criar agora →</button>';
+    }
+
+    // Conteúdos aguardando sua revisão (rascunho ou ideia)
+    const revBox = A.$("#dash-review-list");
+    const revCount = A.$("#dash-review-count");
+    if (revBox) {
+      const pending = posts.filter(function (p) { return p.status === "ideia" || p.status === "rascunho"; });
+      if (revCount) revCount.textContent = pending.length + " pendente(s)";
+      if (!pending.length) {
+        revBox.innerHTML = '<p class="small muted" style="margin:0;">Tudo revisado por aqui! Nenhum rascunho pendente.</p>';
+      } else {
+        revBox.innerHTML = pending.slice(0, 3).map(function (p) {
+          return (
+            '<div class="catalog-row" style="margin-bottom:8px;">' +
+              '<div><strong style="font-size:0.84rem;">' + A.escapeHtml(p.title) + '</strong>' +
+              '<p class="small muted" style="margin:2px 0 0;">' + A.escapeHtml(A.statusLabel(p.status)) + " · " + A.escapeHtml(p.platform) + "</p></div>" +
+              '<button type="button" class="btn btn-secondary btn-sm" data-review-id="' + A.escapeHtml(p.id) + '">Revisar</button>' +
+            "</div>"
+          );
+        }).join("");
+      }
+    }
 
     A.$("#dash-no-business").classList.toggle("hidden", Boolean(business));
 
@@ -236,6 +277,19 @@
 
   const datesList = A.$("#commemorative-dates-list");
   if (datesList) datesList.addEventListener("click", handleQuickClick);
+
+  const recArea = A.$("#dash-daily-rec");
+  if (recArea) recArea.addEventListener("click", handleQuickClick);
+
+  const revArea = A.$("#dash-review-list");
+  if (revArea) {
+    revArea.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-review-id]");
+      if (!btn) return;
+      const post = SFStore.getPost(btn.dataset.reviewId);
+      if (post) A.openPostModal(post);
+    });
+  }
 
   A.onShow("dashboard", renderDashboard);
 })();
