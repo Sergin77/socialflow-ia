@@ -281,7 +281,83 @@ const SFApp = (function () {
     if ($("#biz-delete")) $("#biz-delete").classList.toggle("hidden", !active || list.length <= 1);
     updateDescCount();
     renderCatalogList(active);
+    renderBrandGuide(active);
+    if ($("#biz-niche-hint")) {
+      $("#biz-niche-hint").textContent = D.niches.length + " segmentos organizados por categoria.";
+    }
     ["biz-name", "biz-niche", "biz-audience", "biz-tone"].forEach(function (id) { setError(id, ""); });
+  }
+
+  function fillNicheSelect(select, query) {
+    if (!select) return;
+    const prev = select.value;
+    const q = String(query || "").trim().toLowerCase();
+    const filtered = D.niches.filter(function (n) {
+      if (!q) return true;
+      const syn = Array.isArray(n.synonyms) ? n.synonyms.join(" ").toLowerCase() : "";
+      return n.label.toLowerCase().includes(q) || (n.category || "").toLowerCase().includes(q) || syn.includes(q);
+    });
+    const groups = {};
+    filtered.forEach(function (n) {
+      const cat = n.category || "Outros";
+      if (!groups[cat]) groups[cat] = [];
+      groups[cat].push(n);
+    });
+    let html = '<option value="">Selecione…</option>';
+    Object.keys(groups).forEach(function (cat) {
+      html += '<optgroup label="' + escapeHtml(cat) + '">' +
+        groups[cat].map(function (n) {
+          return '<option value="' + escapeHtml(n.id) + '">' + escapeHtml(n.label) + "</option>";
+        }).join("") +
+      "</optgroup>";
+    });
+    select.innerHTML = html;
+    if (prev && filtered.some(function (n) { return n.id === prev; })) select.value = prev;
+  }
+
+  function renderBrandGuide(active) {
+    const verEl = $("#brand-guide-version");
+    const histEl = $("#brand-guide-history");
+    const g = active && active.brandGuide ? active.brandGuide : null;
+    if ($("#brand-value-prop")) $("#brand-value-prop").value = g ? (g.valueProp || "") : "";
+    if ($("#brand-personality")) $("#brand-personality").value = g ? (g.personality || "") : "";
+    if ($("#brand-preferred")) $("#brand-preferred").value = g ? (g.preferredWords || "") : "";
+    if ($("#brand-avoided")) $("#brand-avoided").value = g ? (g.avoidedWords || "") : "";
+    if (verEl) {
+      verEl.textContent = g ? ("Versão v" + g.version + " · ativa") : "Sem versão salva";
+    }
+    if (histEl) {
+      const hist = active && Array.isArray(active.brandGuideHistory) ? active.brandGuideHistory : [];
+      histEl.textContent = hist.length
+        ? "Versões anteriores salvas: " + hist.map(function (h) { return "v" + h.version + " (" + formatDate((h.updatedAt || "").slice(0, 10)) + ")"; }).join(" · ")
+        : "";
+    }
+  }
+
+  function onSaveBrandGuide() {
+    const active = SFStore.getBusiness();
+    if (!active) {
+      toast("Salve sua empresa acima antes de criar o Guia de Marca.", "error");
+      return;
+    }
+    const prev = active.brandGuide;
+    if (prev && !window.confirm("Salvar uma nova versão (v" + (prev.version + 1) + ") do Guia de Marca? A versão anterior ficará guardada no histórico.")) {
+      return;
+    }
+    const nextVersion = prev ? (Number(prev.version) || 1) + 1 : 1;
+    const history = Array.isArray(active.brandGuideHistory) ? active.brandGuideHistory.slice() : [];
+    if (prev) history.unshift(prev);
+    const guide = {
+      version: nextVersion,
+      updatedAt: new Date().toISOString(),
+      valueProp: $("#brand-value-prop") ? $("#brand-value-prop").value.trim() : "",
+      personality: $("#brand-personality") ? $("#brand-personality").value.trim() : "",
+      preferredWords: $("#brand-preferred") ? $("#brand-preferred").value.trim() : "",
+      avoidedWords: $("#brand-avoided") ? $("#brand-avoided").value.trim() : ""
+    };
+    SFStore.saveBusinessExtras(active.id, { brandGuide: guide, brandGuideHistory: history });
+    renderBrandGuide(SFStore.getBusiness());
+    toast("Guia de Posicionamento salvo (v" + nextVersion + ") e ativo nos geradores!", "success");
   }
 
   function renderCatalogList(active) {
@@ -621,14 +697,14 @@ const SFApp = (function () {
      ===================================================== */
   function init() {
     // Preenche as listas de opções
-    fillSelect($("#biz-niche"), D.niches, "Selecione…");
+    fillNicheSelect($("#biz-niche"), "");
     fillSelect($("#biz-tone"), D.tones, "Selecione…");
-    fillSelect($("#cap-niche"), D.niches, "Selecione…");
+    fillNicheSelect($("#cap-niche"), "");
     fillSelect($("#cap-goal"), D.goals, "Selecione…");
     fillSelect($("#cap-platform"), D.platforms, "Selecione…");
     fillSelect($("#cap-tone"), D.tones, "Selecione…");
     fillSelect($("#cap-format"), D.formats, "Selecione…");
-    fillSelect($("#reel-niche"), D.niches, "Selecione…");
+    fillNicheSelect($("#reel-niche"), "");
     fillSelect($("#reel-goal"), D.goals, "Selecione…");
     fillSelect($("#week-goal"), D.goals, "Objetivo…");
     fillSelect($("#hist-status"), D.statuses, "Todos os status");
@@ -720,6 +796,16 @@ const SFApp = (function () {
     // Listas com botões Editar / Copiar / Excluir
     $("#recent-list").addEventListener("click", handleListClick);
     $("#history-list").addEventListener("click", handleListClick);
+
+    // Busca de segmento por nome/sinônimo + Guia de Marca (Etapa A)
+    if ($("#biz-niche-search")) {
+      $("#biz-niche-search").addEventListener("input", function (e) {
+        fillNicheSelect($("#biz-niche"), e.target.value);
+      });
+    }
+    if ($("#brand-guide-save")) {
+      $("#brand-guide-save").addEventListener("click", onSaveBrandGuide);
+    }
 
     // Catálogo rápido (P0)
     if ($("#cat-add-btn")) $("#cat-add-btn").addEventListener("click", onAddCatalogItem);
