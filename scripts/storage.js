@@ -108,6 +108,17 @@ const SFStore = (function () {
 
   function setBusinesses(list) {
     state.businesses = Array.isArray(list) ? clone(list) : [];
+    if (!state.bizExtras) state.bizExtras = {};
+    state.businesses.forEach(function (b) {
+      if (b.id && b.extras && typeof b.extras === "object") {
+        state.bizExtras[b.id] = {
+          city: b.extras.city || "",
+          hours: b.extras.hours || "",
+          contact: b.extras.contact || "",
+          catalog: Array.isArray(b.extras.catalog) ? clone(b.extras.catalog).slice(0, 10) : []
+        };
+      }
+    });
     const exists = state.businesses.some(function (b) { return b.id === state.activeBusinessId; });
     state.activeBusinessId = exists ? state.activeBusinessId : (state.businesses[0] ? state.businesses[0].id : null);
     persist();
@@ -130,13 +141,17 @@ const SFStore = (function () {
     if (!id) return;
     if (!state.bizExtras) state.bizExtras = {};
     const prev = getBusinessExtras(id);
-    state.bizExtras[id] = {
+    const merged = {
       city: extras.city !== undefined ? String(extras.city).trim().slice(0, 80) : prev.city,
       hours: extras.hours !== undefined ? String(extras.hours).trim().slice(0, 80) : prev.hours,
       contact: extras.contact !== undefined ? String(extras.contact).trim().slice(0, 120) : prev.contact,
       catalog: Array.isArray(extras.catalog) ? clone(extras.catalog).slice(0, 10) : prev.catalog
     };
+    state.bizExtras[id] = merged;
     persist();
+    if (typeof SFSupabase !== "undefined" && SFSupabase.isLoggedIn() && SFSupabase.saveBusinessExtras) {
+      SFSupabase.saveBusinessExtras(id, merged);
+    }
   }
 
   function getBusiness() {
@@ -188,6 +203,16 @@ const SFStore = (function () {
 
   function setPosts(list) {
     state.posts = Array.isArray(list) ? clone(list) : [];
+    if (!state.postMetrics) state.postMetrics = {};
+    state.posts.forEach(function (p) {
+      if (p.id && p.metrics && typeof p.metrics === "object") {
+        state.postMetrics[p.id] = {
+          contacts: Math.max(0, Number(p.metrics.contacts) || 0),
+          clicks: Math.max(0, Number(p.metrics.clicks) || 0),
+          orders: Math.max(0, Number(p.metrics.orders) || 0)
+        };
+      }
+    });
     persist();
   }
 
@@ -361,12 +386,16 @@ const SFStore = (function () {
   function savePostMetrics(postId, metrics) {
     if (!postId) return;
     if (!state.postMetrics) state.postMetrics = {};
-    state.postMetrics[postId] = {
+    const clean = {
       contacts: Math.max(0, Number(metrics.contacts) || 0),
       clicks: Math.max(0, Number(metrics.clicks) || 0),
       orders: Math.max(0, Number(metrics.orders) || 0)
     };
+    state.postMetrics[postId] = clean;
     persist();
+    if (typeof SFSupabase !== "undefined" && SFSupabase.isLoggedIn() && SFSupabase.savePostMetrics) {
+      SFSupabase.savePostMetrics(postId, clean);
+    }
   }
 
   function getTotalMetrics() {
