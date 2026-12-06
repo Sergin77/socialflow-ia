@@ -24,6 +24,10 @@
     </a>
 
     <ul class="nav-list">
+      <li class="nav-section-label">Inteligência</li>
+      <li><button class="nav-item" data-view="estrategista"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>Estrategista IA</button></li>
+      <li><button class="nav-item" data-view="consultor"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>Consultor IA</button></li>
+      <li><button class="nav-item" data-view="diagnostico"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>Diagnóstico e Radar</button></li>
       <li class="nav-section-label">Criação</li>
       <li><button class="nav-item" data-view="dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>Dashboard</button></li>
       <li><button class="nav-item" data-view="legendas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg></span>Gerar legenda</button></li>
@@ -317,6 +321,126 @@
           <input id="cat-item-detail" maxlength="120" placeholder="Detalhe/prazo/preço real (ex.: Encomenda 24h)">
           <button type="button" class="btn btn-primary btn-sm" id="cat-add-btn">+ Adicionar ao catálogo</button>
         </div>
+      </div>
+    </section>
+
+    <!-- ========== TELA: ESTRATEGISTA IA (7 / 15 / 30 DIAS) ========== -->
+    <section class="view" id="view-estrategista" data-title="Estrategista IA">
+      <p class="view-intro">Monte um plano prático de divulgação de 7, 15 ou 30 dias adaptado à realidade e capacidade da sua empresa.</p>
+      <div id="strat-context-banner" style="margin-bottom: 14px;"></div>
+
+      <form class="card" id="strategy-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="strat-horizon">Duração do plano</label>
+            <select id="strat-horizon">
+              <option value="7">7 dias (plano rápido da semana)</option>
+              <option value="15">15 dias (campanha quinzenal)</option>
+              <option value="30">30 dias (planejamento mensal)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="strat-goal">Objetivo principal</label>
+            <select id="strat-goal">
+              <option value="atrair novos clientes locais">Atrair novos clientes locais</option>
+              <option value="preencher horarios e receber encomendas">Preencher horários / receber encomendas</option>
+              <option value="construir confianca e autoridade no bairro">Construir confiança e autoridade</option>
+              <option value="lancar novidade ou campanha sazonal">Lançar novidade ou campanha sazonal</option>
+            </select>
+          </div>
+          <div class="field field-full">
+            <label for="strat-notes">Prioridades ou restrições reais (opcional)</label>
+            <input id="strat-notes" maxlength="260" placeholder="Ex.: tenho pouco tempo para gravar vídeo, foco em encomendas de sexta e sábado">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Montar plano estratégico</button>
+        </div>
+      </form>
+
+      <div class="card hidden" id="strategy-result">
+        <div class="card-header">
+          <h2>Plano de divulgação sugerido</h2>
+          <div class="card-header-actions">
+            <span class="tag" id="strategy-tag">Sugestão estratégica</span>
+            <button type="button" class="btn btn-primary btn-sm" id="strategy-to-calendar">Enviar ações para o Calendário</button>
+          </div>
+        </div>
+        <div id="strategy-output"></div>
+      </div>
+    </section>
+
+    <!-- ========== TELA: CONSULTOR IA (CHAT CONTEXTUAL) ========== -->
+    <section class="view" id="view-consultor" data-title="Consultor IA">
+      <p class="view-intro">Converse com o consultor usando a memória real da sua empresa e transforme respostas em campanhas ou legendas com 1 clique.</p>
+      <div id="cons-context-banner" style="margin-bottom: 14px;"></div>
+
+      <div class="card">
+        <div class="chat-feed" id="consultant-chat">
+          <div class="chat-msg is-ai">
+            <strong>Consultor SocialFlow AI</strong>
+            <p style="margin:6px 0 0;">Olá! Pergunte qualquer coisa sobre como divulgar melhor o seu negócio (ex.: <em>"Como aumentar minhas encomendas neste fim de semana sem aparecer na câmera?"</em>).</p>
+          </div>
+        </div>
+
+        <form id="consultant-form" novalidate style="margin-top: 14px;">
+          <div class="field">
+            <label for="consultant-input">Sua pergunta ou objetivo</label>
+            <textarea id="consultant-input" rows="2" maxlength="500" placeholder="Ex.: Quero encher minha agenda de terça a quinta sem dar desconto…"></textarea>
+            <span class="field-error" data-error-for="consultant-input"></span>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Perguntar ao Consultor</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========== TELA: DIAGNÓSTICO DE PERFIL + RADAR ========== -->
+    <section class="view" id="view-diagnostico" data-title="Diagnóstico e Radar">
+      <p class="view-intro">Avalie a comunicação atual do seu perfil com base nos dados informados e descubra oportunidades atuais para o seu segmento.</p>
+      <div id="diag-context-banner" style="margin-bottom: 14px;"></div>
+
+      <form class="card" id="diagnosis-form" novalidate>
+        <div class="card-header"><h2>Diagnóstico de perfil</h2><span class="tag">Baseado nos dados informados</span></div>
+        <div class="form-grid">
+          <div class="field field-full">
+            <label for="diag-bio">Cole sua bio atual do Instagram ou WhatsApp (opcional)</label>
+            <textarea id="diag-bio" rows="2" maxlength="300" placeholder="Ex.: Bolos artesanais sob encomenda. Faça seu pedido!"></textarea>
+          </div>
+          <div class="field">
+            <label for="diag-freq">Frequência atual de postagens</label>
+            <select id="diag-freq">
+              <option value="Quase não posto">Quase não posto</option>
+              <option value="1 vez por semana">1 vez por semana</option>
+              <option value="2 a 3 vezes por semana">2 a 3 vezes por semana</option>
+              <option value="Quase todos os dias">Quase todos os dias</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="diag-pain">Maior dificuldade hoje (opcional)</label>
+            <input id="diag-pain" maxlength="160" placeholder="Ex.: falta de ideias, poucos contatos no WhatsApp">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Analisar meu perfil</button>
+        </div>
+      </form>
+
+      <div class="card hidden" id="diagnosis-result">
+        <div class="card-header"><h2>Resultado do diagnóstico</h2><span class="tag" id="diagnosis-tag">Análise prática</span></div>
+        <div id="diagnosis-output"></div>
+      </div>
+
+      <div class="card spot-card">
+        <div class="card-header">
+          <h2>Radar de oportunidades do segmento</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="radar-refresh-btn">Buscar oportunidades agora</button>
+        </div>
+        <p class="small muted" style="margin-bottom: 12px;">
+          Quando houver pesquisa real na web, exibimos a fonte e a data de consulta. Nunca inventamos tendências falsas.
+        </p>
+        <div id="radar-output" class="quick-ideas"></div>
       </div>
     </section>
 
@@ -974,6 +1098,7 @@
 <script src="scripts/dashboard.js"></script>
 <script src="scripts/generator.js"></script>
 <script src="scripts/campaign.js"></script>
+<script src="scripts/intelligence.js"></script>
 <script src="scripts/calendar.js"></script>
 <script src="scripts/history.js"></script>
 <script src="scripts/cardmaker.js"></script>
