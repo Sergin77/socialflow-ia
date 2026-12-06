@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/style.css">
+  <script src="scripts/theme.js"></script>
 </head>
 <body class="landing">
 
@@ -18,7 +19,10 @@
         <span class="logo-icon" aria-hidden="true">≋</span>
         <span>SocialFlow <strong>AI</strong></span>
       </a>
-      <a href="index.html" class="btn btn-ghost btn-sm">← Voltar ao início</a>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="theme-toggle" aria-label="Alternar tema">☀️</button>
+        <a href="index.html" class="btn btn-ghost btn-sm">← Voltar ao início</a>
+      </div>
     </div>
   </header>
 
@@ -57,11 +61,11 @@
       </div>
 
       <div class="card">
-        <h2>4. Correção e exclusão de dados</h2>
+        <h2>4. Portabilidade, migração e exclusão de dados (LGPD)</h2>
         <p class="muted">
-          Você pode editar suas informações a qualquer momento em <strong>Minha empresa</strong>, excluir
-          conteúdos individuais no <strong>Histórico</strong> ou apagar toda a empresa e conteúdos salvos em
-          <strong>Configurações → Apagar todos os dados</strong>.
+          • <strong>Isolamento:</strong> cada conta acessa apenas suas próprias empresas e conteúdos (isolamento por usuário no banco de dados).<br>
+          • <strong>Migração com consentimento:</strong> dados criados localmente no navegador só são enviados para sua conta na nuvem se você autorizar expressamente.<br>
+          • <strong>Exportação e exclusão:</strong> você pode baixar uma cópia completa dos seus dados em <strong>Configurações → Exportar meus dados (.json)</strong>, editar informações em <strong>Minha empresa</strong> ou apagar tudo em <strong>Configurações → Apagar todos os dados</strong>.
         </p>
       </div>
     </div>
