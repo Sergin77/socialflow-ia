@@ -120,7 +120,9 @@ const SFStore = (function () {
           brandColor: b.extras.brandColor || "#715CF5",
           socials: b.extras.socials || "",
           weeklyCapacity: Math.max(1, Math.min(14, Number(b.extras.weeklyCapacity) || 3)),
-          catalog: Array.isArray(b.extras.catalog) ? clone(b.extras.catalog).slice(0, 10) : []
+          catalog: Array.isArray(b.extras.catalog) ? clone(b.extras.catalog).slice(0, 10) : [],
+          brandGuide: b.extras.brandGuide ? clone(b.extras.brandGuide) : null,
+          brandGuideHistory: Array.isArray(b.extras.brandGuideHistory) ? clone(b.extras.brandGuideHistory).slice(0, 10) : []
         };
       }
     });
@@ -134,7 +136,9 @@ const SFStore = (function () {
       return {
         city: "", hours: "", contact: "",
         differentials: "", mainGoal: "", brandColor: "#715CF5", socials: "", weeklyCapacity: 3,
-        catalog: []
+        catalog: [],
+        brandGuide: null,
+        brandGuideHistory: []
       };
     }
     const ex = state.bizExtras[id];
@@ -147,7 +151,9 @@ const SFStore = (function () {
       brandColor: ex.brandColor || "#715CF5",
       socials: ex.socials || "",
       weeklyCapacity: Math.max(1, Math.min(14, Number(ex.weeklyCapacity) || 3)),
-      catalog: Array.isArray(ex.catalog) ? clone(ex.catalog) : []
+      catalog: Array.isArray(ex.catalog) ? clone(ex.catalog) : [],
+      brandGuide: ex.brandGuide ? clone(ex.brandGuide) : null,
+      brandGuideHistory: Array.isArray(ex.brandGuideHistory) ? clone(ex.brandGuideHistory) : []
     };
   }
 
@@ -164,7 +170,9 @@ const SFStore = (function () {
       brandColor: extras.brandColor !== undefined ? String(extras.brandColor).trim().slice(0, 20) : prev.brandColor,
       socials: extras.socials !== undefined ? String(extras.socials).trim().slice(0, 100) : prev.socials,
       weeklyCapacity: extras.weeklyCapacity !== undefined ? Math.max(1, Math.min(14, Number(extras.weeklyCapacity) || 3)) : prev.weeklyCapacity,
-      catalog: Array.isArray(extras.catalog) ? clone(extras.catalog).slice(0, 10) : prev.catalog
+      catalog: Array.isArray(extras.catalog) ? clone(extras.catalog).slice(0, 10) : prev.catalog,
+      brandGuide: extras.brandGuide !== undefined ? clone(extras.brandGuide) : prev.brandGuide,
+      brandGuideHistory: Array.isArray(extras.brandGuideHistory) ? clone(extras.brandGuideHistory).slice(0, 10) : prev.brandGuideHistory
     };
     state.bizExtras[id] = merged;
     persist();
