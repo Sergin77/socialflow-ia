@@ -2604,3 +2604,42 @@ html[data-theme="light"] .back-to-top {
     grid-template-columns: 1fr;
   }
 }
+
+/* Selo de modo (IA Real vs. Demonstração) e banner de migração LGPD (Etapa 01) */
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mode-badge.is-real {
+  background: rgba(52, 211, 153, 0.14);
+  color: #34D399;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.mode-badge.is-demo {
+  background: rgba(251, 191, 36, 0.14);
+  color: #FBBF24;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+html[data-theme="light"] .mode-badge.is-real { color: #059669; }
+html[data-theme="light"] .mode-badge.is-demo { color: #B45309; }
+
+.migration-banner {
+  border-color: rgba(113, 92, 245, 0.45);
+  background: linear-gradient(135deg, rgba(113, 92, 245, 0.12), var(--superficie));
+}
+.migration-banner-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+@media (max-width: 600px) {
+  .mode-badge { display: none; }
+}
