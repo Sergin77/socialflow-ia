@@ -604,3 +604,127 @@ const DEMO_CONTENT = {
       cta: "Comente outras dúvidas.", hashtags: "#barba #mitoouverdade", visual: "Carrossel com pergunta na capa." }
   ]
 };
+
+
+/* =========================================================
+   Etapa A — Catálogo configurável unificado (55 segmentos)
+   Preserva os 16 IDs originais e adiciona 39 novos segmentos
+   deduplicados, com categorias, sinônimos e restrições éticas.
+   ========================================================= */
+(function () {
+  const LEGACY_META = {
+    barbearia: { category: "Beleza e Bem-estar", synonyms: ["barba", "corte masculino", "barber"] },
+    salao: { category: "Beleza e Bem-estar", synonyms: ["cabeleireiro", "cabelo", "escova", "mechas"] },
+    restaurante: { category: "Alimentação", synonyms: ["almoço", "jantar", "comida", "cardápio", "gastronomia"] },
+    confeitaria: { category: "Alimentação", synonyms: ["bolo", "doces", "brigadeiro", "torta", "encomenda"] },
+    lanchonete: { category: "Alimentação", synonyms: ["pizza", "lanche", "delivery", "ifood", "salgados"] },
+    estetica: { category: "Beleza e Bem-estar", synonyms: ["manicure", "pedicure", "cilios", "sobrancelha", "pele"], restrictions: "Evitar promessas de resultado garantido; fotos de clientes apenas com autorização." },
+    moda: { category: "Varejo", synonyms: ["roupa", "vestuario", "boutique", "acessorios", "look"] },
+    petshop: { category: "Serviços", synonyms: ["cachorro", "gato", "banho e tosa", "animais", "ração"], restrictions: "Não substituir orientação veterinária; fotos de pets apenas com autorização do tutor." },
+    academia: { category: "Beleza e Bem-estar", synonyms: ["pilates", "treino", "musculacao", "fitness", "personal"], restrictions: "Não prometer emagrecimento ou ganho físico garantido; foco em bem-estar e rotina." },
+    saude: { category: "Profissionais", synonyms: ["clinica", "dentista", "odonto", "medico", "consultorio"], restrictions: "Conteúdo estritamente informativo, sem diagnóstico nem promessa de cura/resultado." },
+    automotivo: { category: "Serviços", synonyms: ["mecanica", "carro", "lava rapido", "polimento", "oficina"] },
+    festas: { category: "Serviços", synonyms: ["decoracao", "aniversario", "baloes", "pegue e monte", "eventos"] },
+    floricultura: { category: "Varejo", synonyms: ["flores", "buque", "plantas", "vasos", "suculentas"] },
+    reformas: { category: "Casa e Imóveis", synonyms: ["eletricista", "encanador", "pintor", "ar condicionado", "obra"] },
+    cursos: { category: "Educação e Lazer", synonyms: ["aulas", "escola", "professor", "treinamento"] },
+    outro: { category: "Outros", synonyms: ["personalizado", "outro", "negocio local"] }
+  };
+
+  DEMO_CONTENT.niches.forEach(function (n) {
+    const m = LEGACY_META[n.id] || { category: "Outros", synonyms: [] };
+    n.category = m.category;
+    n.synonyms = m.synonyms;
+    n.restrictions = m.restrictions || "Usar apenas preços, prazos e fotos autorizadas reais do negócio.";
+    if (n.id === "outro") n.label = "Outro / Personalizado";
+  });
+
+  function makeNiche(id, label, category, synonyms, place, placeA, pro, tags, samples, restrictions) {
+    return {
+      id: id,
+      label: label,
+      category: category,
+      synonyms: synonyms,
+      place: place,
+      placeA: placeA,
+      pro: pro,
+      hashtags: tags,
+      tips: [
+        "confira os detalhes e condições reais antes de escolher",
+        "tire suas dúvidas direto com a equipe pelo contato oficial",
+        "acompanhe as novidades da semana no nosso perfil"
+      ],
+      myth: "Precisa complicar para escolher bem em " + placeA + "? Mito! Com orientação clara da equipe, você encontra a opção certa sem perder tempo.",
+      visuals: [
+        "foto real e bem iluminada do destaque de " + placeA,
+        "bastidores da equipe preparando ou organizando o atendimento",
+        "close nos detalhes que mostram o capricho do trabalho"
+      ],
+      sampleProducts: samples,
+      restrictions: restrictions || "Usar apenas preços, prazos e condições reais informados pela empresa."
+    };
+  }
+
+  const EXTRA_SEGMENTS = [
+    // Alimentação (6 novos; Restaurante já existe)
+    makeNiche("cafeteria", "Cafeteria", "Alimentação", ["cafe", "espresso", "cappuccino", "brunch"], "cafeteria", "uma cafeteria", "barista", ["#cafeteria", "#cafeespecial", "#pausaprocafe", "#comprelocal"], ["café coado na hora", "combo café + pão de queijo", "torta do dia"]),
+    makeNiche("padaria", "Padaria", "Alimentação", ["pao", "fornada", "salgado", "cafe da manha"], "padaria", "uma padaria", "padeiro", ["#padaria", "#paoquentinho", "#fornada", "#cafedamanha"], ["pão francês da fornada", "encomenda de salgados", "kit café da manhã"]),
+    makeNiche("sorveteria", "Sorveteria e Açaí", "Alimentação", ["sorvete", "acai", "gelato", "picole"], "sorveteria", "uma sorveteria", "equipe", ["#sorveteria", "#acai", "#gelato", "#sobremesa"], ["açaí montado na hora", "sabores artesanais do dia", "pote família para viagem"]),
+    makeNiche("marmitaria", "Marmitaria e Comida Caseira", "Alimentação", ["marmita", "marmitex", "quentinhas", "fitness"], "marmitaria", "uma marmitaria", "cozinha", ["#marmitaria", "#comidacaseira", "#almoco", "#marmitafit"], ["cardápio da semana", "kit marmitas congeladas", "almoço caseiro do dia"]),
+    makeNiche("hamburgueria", "Hamburgueria", "Alimentação", ["burger", "hamburguer", "smash", "artesanal"], "hamburgueria", "uma hamburgueria", "chapeiro", ["#hamburgueria", "#burgerartesanal", "#smashburger", "#delivery"], ["smash burger da casa", "combo casal", "batata rústica artesanal"]),
+    makeNiche("emporio", "Empório Natural e Produtos Locais", "Alimentação", ["produtos naturais", "granel", "queijos", "organico"], "empório", "um empório natural", "equipe", ["#emporionatural", "#produtosnaturais", "#agranel", "#vidaleve"], ["mix de castanhas a granel", "queijos artesanais", "chás e temperos selecionados"]),
+
+    // Varejo (8 novos)
+    makeNiche("papelaria", "Papelaria", "Varejo", ["material escolar", "caderno", "caneta", "escritorio"], "papelaria", "uma papelaria", "equipe", ["#papelaria", "#materialescolar", "#organizacao", "#papelariacriativa"], ["lista escolar completa", "kit organização de estudos", "planners e cadernos"]),
+    makeNiche("livraria", "Livraria e Sebo", "Varejo", ["livro", "leitura", "sebo", "literatura"], "livraria", "uma livraria", "livreiro", ["#livraria", "#livros", "#leitura", "#dicadelivro"], ["lançamentos do mês", "indicação de leitura da semana", "vale-presente literário"]),
+    makeNiche("otica", "Ótica", "Varejo", ["oculos", "lentes", "armacao", "oculos de sol"], "ótica", "uma ótica", "consultor óptico", ["#otica", "#oculos", "#oculosdegrau", "#oculosdesol"], ["armações leves do dia a dia", "óculos de sol com proteção UV", "ajuste e manutenção de armação"], "Não fazer diagnóstico oftalmológico; sempre orientar consulta com especialista."),
+    makeNiche("calcados", "Loja de Calçados", "Varejo", ["tenis", "sapato", "sandalia", "bota"], "loja de calçados", "uma loja de calçados", "consultora", ["#calcados", "#tenis", "#conforto", "#estilo"], ["tênis casual confortável", "coleção da estação", "guia de numeração e cuidado"]),
+    makeNiche("moveis", "Loja de Móveis", "Varejo", ["sofa", "mesa", "cadeira", "decoracao"], "loja de móveis", "uma loja de móveis", "consultor", ["#moveis", "#decoracao", "#casa", "#conforto"], ["sofá sob consulta", "mesa de jantar", "rack e aparador"]),
+    makeNiche("eletronicos", "Loja de Eletrônicos e Acessórios", "Varejo", ["celular", "fone", "carregador", "informatica", "capinha"], "loja de eletrônicos", "uma loja de eletrônicos", "especialista", ["#eletronicos", "#acessorios", "#tecnologia", "#smartphones"], ["películas e capas", "fones e caixas de som", "acessórios para home office"]),
+    makeNiche("brinquedos", "Loja de Brinquedos", "Varejo", ["crianca", "jogos", "educativo", "presente infantil"], "loja de brinquedos", "uma loja de brinquedos", "equipe", ["#brinquedos", "#brinquedoseducativos", "#presenteinfantil", "#familia"], ["jogos de tabuleiro em família", "brinquedos educativos por idade", "presentes para aniversário"], "Fotos com crianças apenas com autorização expressa dos responsáveis."),
+    makeNiche("presentes", "Loja de Presentes e Personalizados", "Varejo", ["caneca", "cesta", "lembrancinha", "mimo"], "loja de presentes", "uma loja de presentes", "equipe", ["#presentes", "#presentescriativos", "#personalizados", "#lembrancinhas"], ["cestas personalizadas", "canecas e kits presenteáveis", "embalagem pronta para presente"]),
+
+    // Serviços (8 novos)
+    makeNiche("lavanderia", "Lavanderia", "Serviços", ["lavar roupa", "edredom", "passadoria", "tapete"], "lavanderia", "uma lavanderia", "equipe", ["#lavanderia", "#roupalimpa", "#praticidade", "#edredom"], ["lavagem de edredons", "cesto semanal de roupas", "higienização de roupas sociais"]),
+    makeNiche("celulares", "Assistência Técnica de Celulares", "Serviços", ["conserto", "tela", "bateria", "manutencao celular"], "assistência técnica", "uma assistência técnica", "técnico", ["#assistenciatecnica", "#consertodecelular", "#manutencao", "#tecnologia"], ["troca de tela e bateria", "limpeza de conector", "avaliação técnica rápida"], "Informar apenas prazos e garantias reais confirmados pela loja."),
+    makeNiche("limpeza", "Limpeza Residencial e Pós-Obra", "Serviços", ["faxina", "diarista", "higienizacao", "estofados"], "equipe de limpeza", "uma empresa de limpeza", "equipe", ["#limpezaresidencial", "#casaorganizada", "#higienizacao", "#servicos"], ["limpeza pós-obra", "higienização de estofados", "faxina residencial agendada"]),
+    makeNiche("jardinagem", "Jardinagem e Paisagismo", "Serviços", ["jardim", "poda", "grama", "paisagismo"], "serviço de jardinagem", "uma empresa de jardinagem", "jardineiro", ["#jardinagem", "#paisagismo", "#jardim", "#areasverdes"], ["manutenção mensal de jardim", "poda e adubação", "revitalização de canteiros"]),
+    makeNiche("costura", "Costura, Ajustes e Consertos", "Serviços", ["barra", "ziper", "costureira", "atelie"], "ateliê de costura", "um ateliê de costura", "costureira", ["#costura", "#ajustesderoupas", "#atelie", "#consertoderoupas"], ["barra e ajustes sob medida", "troca de zíper", "ajustes em vestidos e ternos"]),
+    makeNiche("chaveiro", "Chaveiro", "Serviços", ["chave", "fechadura", "codificada", "abertura"], "chaveiro", "um chaveiro", "chaveiro", ["#chaveiro", "#chaves", "#fechaduras", "#segurancaresidencial"], ["cópia de chaves residenciais", "chaves automotivas", "instalação de fechaduras"]),
+    makeNiche("fotografia", "Fotografia e Filmagem", "Serviços", ["ensaio", "fotografo", "retrato", "eventos"], "estúdio de fotografia", "um estúdio de fotografia", "fotógrafo", ["#fotografia", "#ensaiofotografico", "#retrato", "#memoria"], ["ensaio corporativo", "ensaio em família", "cobertura de eventos"], "Publicar fotos de clientes e menores somente com autorização expressa."),
+    makeNiche("grafica", "Gráfica Rápida e Comunicação Visual", "Serviços", ["cartao de visita", "banner", "adesivo", "impressao"], "gráfica", "uma gráfica rápida", "equipe", ["#grafica", "#graficarapida", "#comunicacaovisual", "#impressao"], ["cartões de visita e panfletos", "adesivos personalizados", "banners e faixas"]),
+
+    // Casa e Imóveis (6 novos)
+    makeNiche("imobiliaria", "Imobiliária e Corretor de Imóveis", "Casa e Imóveis", ["casa", "apartamento", "aluguel", "venda imovel", "corretor"], "imobiliária", "uma imobiliária", "corretor", ["#imobiliaria", "#imoveis", "#corretordeimoveis", "#morarbem"], ["apartamentos no bairro", "visita guiada agendada", "guia de documentação para compra"], "Não prometer valorização financeira garantida; informar apenas dados verificados do imóvel."),
+    makeNiche("arquitetura", "Arquitetura", "Casa e Imóveis", ["arquiteto", "projeto", "planta", "reforma"], "escritório de arquitetura", "um escritório de arquitetura", "arquiteto", ["#arquitetura", "#projetos", "#reforma", "#arquiteturabrasileira"], ["projeto residencial", "consultoria de reforma", "projeto comercial"]),
+    makeNiche("interiores", "Design de Interiores", "Casa e Imóveis", ["decoracao", "ambiente", "sala", "cozinha"], "estúdio de interiores", "um estúdio de interiores", "designer", ["#designdeinteriores", "#decoracao", "#ambientes", "#casa"], ["consultoria de ambientes", "reforma de sala e cozinha", "iluminação e layout"]),
+    makeNiche("marcenaria", "Marcenaria e Móveis Planejados", "Casa e Imóveis", ["planejados", "armario", "cozinha planejada", "madeira"], "marcenaria", "uma marcenaria", "marceneiro", ["#marcenaria", "#moveisplanejados", "#sobmedida", "#casa"], ["cozinha planejada", "guarda-roupa sob medida", "home office funcional"]),
+    makeNiche("vidracaria", "Vidraçaria e Esquadrias", "Casa e Imóveis", ["box", "espelho", "vidro temperado", "sacada"], "vidraçaria", "uma vidraçaria", "técnico", ["#vidracaria", "#boxdebanheiro", "#espelhos", "#vidrotemperado"], ["box para banheiro", "espelhos sob medida", "fechamento de área em vidro"]),
+    makeNiche("energia_solar", "Energia Solar", "Casa e Imóveis", ["fotovoltaica", "painel solar", "placa solar", "economia energia"], "empresa de energia solar", "uma empresa de energia solar", "especialista", ["#energiasolar", "#fotovoltaica", "#sustentabilidade", "#economia"], ["simulação de projeto solar", "manutenção de painéis", "instalação residencial e comercial"], "Não prometer economia exata sem análise técnica real da fatura."),
+
+    // Educação e Lazer (6 novos)
+    makeNiche("idiomas", "Escola de Idiomas", "Educação e Lazer", ["ingles", "espanhol", "conversacao", "curso de linguas"], "escola de idiomas", "uma escola de idiomas", "professor", ["#escoladeidiomas", "#ingles", "#espanhol", "#conversacao"], ["aula experimental gratuita", "turmas de conversação", "inglês para viagem e trabalho"]),
+    makeNiche("musica", "Escola de Música", "Educação e Lazer", ["violao", "piano", "canto", "bateria", "instrumento"], "escola de música", "uma escola de música", "professor", ["#escolademusica", "#aulademusica", "#violao", "#musica"], ["aula experimental de instrumento", "aulas de canto", "turmas infantis e adultos"]),
+    makeNiche("danca", "Escola de Dança", "Educação e Lazer", ["ballet", "forro", "ritmos", "danca de salao"], "escola de dança", "uma escola de dança", "instrutor", ["#escoladedanca", "#danca", "#bemestar", "#movimento"], ["aula experimental de ritmos", "dança de salão", "turmas para iniciantes"]),
+    makeNiche("reforco", "Reforço Escolar e Aulas Particulares", "Educação e Lazer", ["matematica", "portugues", "enem", "vestibular", "tutoria"], "espaço de reforço escolar", "um espaço de reforço escolar", "educador", ["#reforcoescolar", "#aulasparticulares", "#estudos", "#educacao"], ["acompanhamento escolar semanal", "revisão para provas", "organização de rotina de estudos"], "Fotos de alunos menores apenas com autorização expressa dos responsáveis."),
+    makeNiche("hotelaria", "Hotelaria e Pousada", "Educação e Lazer", ["pousada", "hotel", "hospedagem", "chale", "diaria"], "pousada", "uma pousada", "equipe de recepção", ["#pousada", "#hospedagem", "#viagem", "#descanso"], ["reservas de fim de semana", "café da manhã incluso", "dicas de passeios na região"]),
+    makeNiche("turismo", "Agência de Turismo e Passeios", "Educação e Lazer", ["viagem", "roteiro", "excursao", "pacote"], "agência de turismo", "uma agência de turismo", "consultor de viagens", ["#turismo", "#viagens", "#roteiros", "#destinos"], ["roteiros personalizados", "passeios locais", "dicas de planejamento de viagem"]),
+
+    // Profissionais (5 novos)
+    makeNiche("contabilidade", "Contabilidade e Apoio ao MEI", "Profissionais", ["contador", "mei", "imposto", "cnpj", "fiscal"], "escritório de contabilidade", "um escritório de contabilidade", "contador", ["#contabilidade", "#mei", "#pequenasempresas", "#gestao"], ["regularização e apoio ao MEI", "abertura de empresa", "dúvidas fiscais do dia a dia"], "Conteúdo educativo geral; orientações fiscais dependem de análise individual."),
+    makeNiche("consultoria", "Consultoria Empresarial", "Profissionais", ["gestao", "mentoria", "negocios", "estrategia"], "consultoria", "uma consultoria empresarial", "consultor", ["#consultoria", "#gestaoempresarial", "#negocios", "#organizacao"], ["diagnóstico de gestão", "mentoria para pequenos negócios", "organização financeira e processos"]),
+    makeNiche("veterinaria", "Clínica Veterinária", "Profissionais", ["vet", "vacina pet", "consulta veterinaria", "animais"], "clínica veterinária", "uma clínica veterinária", "veterinário", ["#veterinaria", "#saudepet", "#cuidadospet", "#clinica"], ["consulta preventiva", "calendário de vacinação", "cuidados de rotina com cães e gatos"], "Conteúdo educativo apenas; nunca substituir consulta ou diagnóstico veterinário."),
+    makeNiche("fisioterapia", "Fisioterapia e Reabilitação", "Profissionais", ["fisio", "postura", "pilates clinico", "dor"], "clínica de fisioterapia", "uma clínica de fisioterapia", "fisioterapeuta", ["#fisioterapia", "#saude", "#postura", "#qualidadedevida"], ["avaliação fisioterapêutica", "cuidados com postura no trabalho", "reabilitação personalizada"], "Conteúdo informativo; sem diagnóstico nem promessa de cura ou resultado garantido."),
+    makeNiche("nutricao", "Nutrição", "Profissionais", ["nutricionista", "alimentacao", "reeducacao alimentar", "dieta"], "consultório de nutrição", "um consultório de nutrição", "nutricionista", ["#nutricao", "#alimentacaosaudavel", "#saude", "#bemestar"], ["consulta nutricional individual", "dicas práticas de rotina alimentar", "planejamento de refeições"], "Conteúdo informativo; não prescrever dietas genéricas nem prometer emagrecimento garantido.")
+  ];
+
+  // Insere os 39 novos segmentos logo antes de "outro" (evitando duplicatas por ID)
+  const existingIds = new Set(DEMO_CONTENT.niches.map(function (n) { return n.id; }));
+  const outroIdx = DEMO_CONTENT.niches.findIndex(function (n) { return n.id === "outro"; });
+  const toInsert = EXTRA_SEGMENTS.filter(function (s) { return !existingIds.has(s.id); });
+  if (outroIdx >= 0) {
+    Array.prototype.splice.apply(DEMO_CONTENT.niches, [outroIdx, 0].concat(toInsert));
+  } else {
+    DEMO_CONTENT.niches = DEMO_CONTENT.niches.concat(toInsert);
+  }
+})();
