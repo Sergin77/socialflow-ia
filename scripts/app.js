@@ -10,7 +10,7 @@
 
 const SFApp = (function () {
   const D = DEMO_CONTENT;
-  const VIEWS = ["dashboard", "empresa", "legendas", "reels", "card", "bio", "respostas", "calendario", "historico", "configuracoes"];
+  const VIEWS = ["dashboard", "empresa", "legendas", "campanha", "reels", "card", "bio", "respostas", "calendario", "historico", "configuracoes"];
   const renderers = {};      // funções que desenham cada tela
   let currentView = "dashboard";
   let loadingRemote = false;
@@ -263,10 +263,65 @@ const SFApp = (function () {
     $("#biz-niche").value = active ? active.niche : "";
     $("#biz-audience").value = active ? active.audience : "";
     $("#biz-tone").value = active ? active.tone : "";
+    if ($("#biz-city")) $("#biz-city").value = active ? (active.city || "") : "";
+    if ($("#biz-hours")) $("#biz-hours").value = active ? (active.hours || "") : "";
+    if ($("#biz-contact")) $("#biz-contact").value = active ? (active.contact || "") : "";
     $("#biz-description").value = active ? active.description : "";
     if ($("#biz-delete")) $("#biz-delete").classList.toggle("hidden", !active || list.length <= 1);
     updateDescCount();
+    renderCatalogList(active);
     ["biz-name", "biz-niche", "biz-audience", "biz-tone"].forEach(function (id) { setError(id, ""); });
+  }
+
+  function renderCatalogList(active) {
+    const box = $("#biz-catalog-list");
+    if (!box) return;
+    if (!active) {
+      box.innerHTML = '<div class="empty-state">Salve sua empresa acima para começar a montar o catálogo rápido.</div>';
+      return;
+    }
+    const items = Array.isArray(active.catalog) ? active.catalog : [];
+    if (!items.length) {
+      box.innerHTML = '<div class="empty-state">Nenhum item no catálogo ainda. Adicione seus principais produtos ou serviços abaixo.</div>';
+      return;
+    }
+    box.innerHTML = items.map(function (it, idx) {
+      return (
+        '<div class="catalog-row">' +
+          '<div><strong>' + escapeHtml(it.name) + '</strong>' +
+          (it.detail ? '<p class="small muted" style="margin:2px 0 0;">' + escapeHtml(it.detail) + "</p>" : "") +
+          "</div>" +
+          '<button type="button" class="btn btn-ghost btn-sm" data-cat-del="' + idx + '">Remover</button>' +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function onAddCatalogItem() {
+    const active = SFStore.getBusiness();
+    if (!active) {
+      toast("Salve sua empresa primeiro antes de adicionar itens ao catálogo.", "error");
+      return;
+    }
+    const nameEl = $("#cat-item-name");
+    const detailEl = $("#cat-item-detail");
+    const name = nameEl ? nameEl.value.trim() : "";
+    const detail = detailEl ? detailEl.value.trim() : "";
+    if (name.length < 2) {
+      toast("Digite o nome do produto ou serviço.", "error");
+      return;
+    }
+    const items = Array.isArray(active.catalog) ? active.catalog.slice() : [];
+    if (items.length >= 10) {
+      toast("Limite de 10 itens no catálogo atingido.", "error");
+      return;
+    }
+    items.push({ name: name, detail: detail });
+    SFStore.saveBusinessExtras(active.id, { catalog: items });
+    if (nameEl) nameEl.value = "";
+    if (detailEl) detailEl.value = "";
+    renderCatalogList(SFStore.getBusiness());
+    toast("Item adicionado ao catálogo!", "success");
   }
 
   function updateDescCount() {
@@ -299,12 +354,19 @@ const SFApp = (function () {
       description: $("#biz-description").value.trim()
     };
 
+    const bizExtras = {
+      city: $("#biz-city") ? $("#biz-city").value.trim() : "",
+      hours: $("#biz-hours") ? $("#biz-hours").value.trim() : "",
+      contact: $("#biz-contact") ? $("#biz-contact").value.trim() : ""
+    };
+
     if (typeof SFSupabase !== "undefined" && SFSupabase.isEnabled()) {
       const user = await SFSupabase.getUser();
       if (user) {
         try {
           const saved = await SFSupabase.saveMyBusiness(bizData, active ? active.id : null);
           SFStore.saveBusiness(saved, creatingNewBusiness);
+          SFStore.saveBusinessExtras(saved.id, bizExtras);
           creatingNewBusiness = false;
           toast("Empresa salva no banco de dados (Supabase)!", "success");
           refresh();
@@ -316,7 +378,8 @@ const SFApp = (function () {
       }
     }
 
-    SFStore.saveBusiness(bizData, creatingNewBusiness);
+    const savedLocal = SFStore.saveBusiness(bizData, creatingNewBusiness);
+    if (savedLocal && savedLocal.id) SFStore.saveBusinessExtras(savedLocal.id, bizExtras);
     creatingNewBusiness = false;
     toast("Empresa salva com sucesso!", "success");
     refresh();
@@ -429,6 +492,10 @@ const SFApp = (function () {
     POST_FIELDS.forEach(function (f) { $("#post-" + f).value = post[f] || ""; });
     if (!post.platform) $("#post-platform").value = SFStore.getSettings().defaultPlatform;
     if (!post.status) $("#post-status").value = "rascunho";
+    const metrics = post.id && SFStore.getPostMetrics ? SFStore.getPostMetrics(post.id) : { contacts: 0, clicks: 0, orders: 0 };
+    if ($("#post-contacts")) $("#post-contacts").value = metrics.contacts;
+    if ($("#post-clicks")) $("#post-clicks").value = metrics.clicks;
+    if ($("#post-orders")) $("#post-orders").value = metrics.orders;
     $("#post-delete").classList.toggle("hidden", !post.id);
     setError("post-title", "");
     setError("post-caption", "");
@@ -455,12 +522,21 @@ const SFApp = (function () {
     POST_FIELDS.forEach(function (f) { data[f] = $("#post-" + f).value.trim(); });
 
     const id = $("#post-id").value;
+    let savedId = id;
     if (id) {
       SFStore.updatePost(id, data);
       toast("Conteúdo atualizado!", "success");
     } else {
-      SFStore.addPost(data);
+      const created = SFStore.addPost(data);
+      savedId = created && created.id;
       toast("Conteúdo salvo no histórico!", "success");
+    }
+    if (savedId && $("#post-contacts")) {
+      SFStore.savePostMetrics(savedId, {
+        contacts: $("#post-contacts").value,
+        clicks: $("#post-clicks").value,
+        orders: $("#post-orders").value
+      });
     }
     closePostModal();
     refresh();
@@ -613,6 +689,22 @@ const SFApp = (function () {
     // Listas com botões Editar / Copiar / Excluir
     $("#recent-list").addEventListener("click", handleListClick);
     $("#history-list").addEventListener("click", handleListClick);
+
+    // Catálogo rápido (P0)
+    if ($("#cat-add-btn")) $("#cat-add-btn").addEventListener("click", onAddCatalogItem);
+    if ($("#biz-catalog-list")) {
+      $("#biz-catalog-list").addEventListener("click", function (e) {
+        const del = e.target.closest("[data-cat-del]");
+        if (!del) return;
+        const active = SFStore.getBusiness();
+        if (!active) return;
+        const items = (active.catalog || []).slice();
+        items.splice(Number(del.dataset.catDel), 1);
+        SFStore.saveBusinessExtras(active.id, { catalog: items });
+        renderCatalogList(SFStore.getBusiness());
+        toast("Item removido do catálogo.");
+      });
+    }
 
     onShow("empresa", renderBusiness);
     onShow("configuracoes", renderSettings);
