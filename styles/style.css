@@ -2517,6 +2517,7 @@ html[data-theme="light"] .back-to-top {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  line-height: 1;
   font-size: 0.78rem;
   font-weight: 800;
   flex-shrink: 0;
