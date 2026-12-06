@@ -21,7 +21,9 @@ const SFStore = (function () {
       session: null,
       businesses: [],
       activeBusinessId: null,
+      bizExtras: {},
       posts: [],
+      postMetrics: {},
       usage: [],
       settings: { userName: "", defaultPlatform: "Instagram", plan: "free" }
     };
@@ -51,7 +53,9 @@ const SFStore = (function () {
         session: saved.session || null,
         businesses: businesses,
         activeBusinessId: activeId,
+        bizExtras: saved.bizExtras && typeof saved.bizExtras === "object" ? saved.bizExtras : {},
         posts: Array.isArray(saved.posts) ? saved.posts : [],
+        postMetrics: saved.postMetrics && typeof saved.postMetrics === "object" ? saved.postMetrics : {},
         usage: Array.isArray(saved.usage) ? saved.usage : [],
         settings: Object.assign(base.settings, saved.settings || {})
       };
@@ -109,10 +113,37 @@ const SFStore = (function () {
     persist();
   }
 
+  function getBusinessExtras(id) {
+    if (!id || !state.bizExtras || !state.bizExtras[id]) {
+      return { city: "", hours: "", contact: "", catalog: [] };
+    }
+    const ex = state.bizExtras[id];
+    return {
+      city: ex.city || "",
+      hours: ex.hours || "",
+      contact: ex.contact || "",
+      catalog: Array.isArray(ex.catalog) ? clone(ex.catalog) : []
+    };
+  }
+
+  function saveBusinessExtras(id, extras) {
+    if (!id) return;
+    if (!state.bizExtras) state.bizExtras = {};
+    const prev = getBusinessExtras(id);
+    state.bizExtras[id] = {
+      city: extras.city !== undefined ? String(extras.city).trim().slice(0, 80) : prev.city,
+      hours: extras.hours !== undefined ? String(extras.hours).trim().slice(0, 80) : prev.hours,
+      contact: extras.contact !== undefined ? String(extras.contact).trim().slice(0, 120) : prev.contact,
+      catalog: Array.isArray(extras.catalog) ? clone(extras.catalog).slice(0, 10) : prev.catalog
+    };
+    persist();
+  }
+
   function getBusiness() {
     if (!state.businesses.length) return null;
     const found = state.businesses.find(function (b) { return b.id === state.activeBusinessId; });
-    return clone(found || state.businesses[0]);
+    const base = clone(found || state.businesses[0]);
+    return Object.assign(base, getBusinessExtras(base.id));
   }
 
   function saveBusiness(data, asNew) {
@@ -317,12 +348,45 @@ const SFStore = (function () {
     return memoryOnly;
   }
 
+  /* ---------- Métricas de oportunidades (P2) ---------- */
+  function getPostMetrics(postId) {
+    const m = (state.postMetrics && state.postMetrics[postId]) || {};
+    return {
+      contacts: Number(m.contacts) || 0,
+      clicks: Number(m.clicks) || 0,
+      orders: Number(m.orders) || 0
+    };
+  }
+
+  function savePostMetrics(postId, metrics) {
+    if (!postId) return;
+    if (!state.postMetrics) state.postMetrics = {};
+    state.postMetrics[postId] = {
+      contacts: Math.max(0, Number(metrics.contacts) || 0),
+      clicks: Math.max(0, Number(metrics.clicks) || 0),
+      orders: Math.max(0, Number(metrics.orders) || 0)
+    };
+    persist();
+  }
+
+  function getTotalMetrics() {
+    const posts = getPosts();
+    return posts.reduce(function (acc, p) {
+      const m = getPostMetrics(p.id);
+      acc.contacts += m.contacts;
+      acc.clicks += m.clicks;
+      acc.orders += m.orders;
+      return acc;
+    }, { contacts: 0, clicks: 0, orders: 0 });
+  }
+
   // Estas são as funções que as outras partes do app podem usar
   return {
     getSession, saveSession, clearSession,
     getBusinesses, getActiveBusinessId, setActiveBusiness, setBusinesses,
-    getBusiness, saveBusiness, deleteBusiness, clearBusiness,
+    getBusiness, getBusinessExtras, saveBusinessExtras, saveBusiness, deleteBusiness, clearBusiness,
     setPosts, getPosts, getPost, addPost, updatePost, deletePost,
+    getPostMetrics, savePostMetrics, getTotalMetrics,
     getSettings, saveSettings,
     getPlan, getUsageThisMonth, getRemaining, canGenerate, logUsage, resetUsage, setUsageFromServer,
     clearAll, isMemoryOnly
