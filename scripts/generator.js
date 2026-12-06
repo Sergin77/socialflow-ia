@@ -143,9 +143,40 @@ const SFGenerator = (function () {
     );
   }
 
+  function getStrategyTip(goal, business) {
+    const tips = {
+      atrair: "Posts que mostram um serviço real com o bairro/cidade e convite claro reduzem a dúvida de quem ainda não conhece seu negócio.",
+      divulgar: "Destacar um item específico do seu catálogo com prazo ou horário real facilita o cliente chamar direto no WhatsApp.",
+      engajar: "Perguntas simples e bastidores geram comentários, aumentam o alcance orgânico e mantêm seu perfil lembrado.",
+      educar: "Dicas práticas constroem autoridade e confiança antes mesmo do cliente pedir orçamento."
+    };
+    const cityNote = business && business.city ? " (local: " + business.city + ")" : "";
+    return (tips[goal] || tips.divulgar) + cityNote;
+  }
+
+  function renderReviewChecklistHtml(nicheId) {
+    const sensitive = ["saude", "estetica", "petshop", "academia"].includes(nicheId);
+    return (
+      '<div class="review-checklist">' +
+        '<p class="result-label" style="margin-bottom:8px;">Checklist rápido antes de publicar</p>' +
+        '<label><input type="checkbox"> <span>Preços, prazos, horários e endereço citados estão corretos.</span></label>' +
+        '<label><input type="checkbox"> <span>Se usar foto de cliente ou "antes e depois", tenho autorização expressa.</span></label>' +
+        '<label><input type="checkbox"> <span>' +
+          (sensitive
+            ? "Revisei informações técnicas/profissionais e evitei promessas de resultado garantido."
+            : "O texto tem a cara do meu negócio e não promete nada fora da realidade.") +
+        "</span></label>" +
+      "</div>"
+    );
+  }
+
   function renderCaption(result, isAI, meta) {
     const searchedWeb = Boolean(meta && meta.searchedWeb);
     const sources = (meta && meta.sources) || [];
+    const biz = SFStore.getBusiness();
+    const goal = (lastCaptionInput && lastCaptionInput.goal) || "divulgar";
+    const nicheId = (lastCaptionInput && lastCaptionInput.niche) || (biz && biz.niche) || "";
+    const whyText = result.why || getStrategyTip(goal, biz);
     const titleEl = A.$("#caption-result-title");
     if (titleEl) titleEl.textContent = isAI ? "Resultado gerado por IA" : "Resultado demonstrativo";
     const tag = A.$("#caption-result .tag");
@@ -161,7 +192,11 @@ const SFGenerator = (function () {
       ["Hashtags", result.hashtags],
       ["Ideia visual", result.visual]
     ];
-    A.$("#caption-output").innerHTML = blocks.map(function (b, idx) {
+    const whyHtml =
+      '<div class="strategy-box">' +
+        '<strong>Por que postar isso?</strong> ' + A.escapeHtml(whyText) +
+      "</div>";
+    A.$("#caption-output").innerHTML = whyHtml + blocks.map(function (b, idx) {
       return (
         '<div class="result-block">' +
           '<div class="result-block-head">' +
@@ -171,7 +206,7 @@ const SFGenerator = (function () {
           "<p>" + A.escapeHtml(b[1]).replace(/\n/g, "<br>") + "</p>" +
         "</div>"
       );
-    }).join("") + renderSourcesHtml(sources);
+    }).join("") + renderSourcesHtml(sources) + renderReviewChecklistHtml(nicheId);
 
     const preview = A.$("#caption-preview");
     if (preview) {
@@ -391,6 +426,31 @@ const SFGenerator = (function () {
     setDefault("cap-platform", SFStore.getSettings().defaultPlatform);
     setDefault("cap-format", "feed");
     updatePlatformTip();
+
+    // Pílulas do catálogo rápido (P0)
+    const wrap = A.$("#cap-catalog-wrap");
+    const pills = A.$("#cap-catalog-pills");
+    const items = (business && Array.isArray(business.catalog)) ? business.catalog : [];
+    if (wrap && pills) {
+      wrap.classList.toggle("hidden", !items.length);
+      pills.innerHTML = items.map(function (it, idx) {
+        return '<button type="button" class="biz-pill" data-cat-pick="' + idx + '">' + A.escapeHtml(it.name) + "</button>";
+      }).join("");
+    }
+  }
+
+  const capPillsBox = A.$("#cap-catalog-pills");
+  if (capPillsBox) {
+    capPillsBox.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-cat-pick]");
+      if (!btn) return;
+      const biz = SFStore.getBusiness();
+      const item = biz && biz.catalog && biz.catalog[Number(btn.dataset.catPick)];
+      if (!item) return;
+      if (A.$("#cap-product")) A.$("#cap-product").value = item.name;
+      if (item.detail && A.$("#cap-notes")) A.$("#cap-notes").value = item.detail;
+      A.toast('"' + item.name + '" preenchido com os dados reais do catálogo!', "success");
+    });
   }
 
   /* =====================================================
