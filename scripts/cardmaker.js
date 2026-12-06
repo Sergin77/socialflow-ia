@@ -12,6 +12,7 @@ const SFCardMaker = (function () {
   let logoImage = null;
   let beforeImage = null;
   let afterImage = null;
+  let activeSlide = 0;
 
   function wrapLines(ctx, text, maxWidth) {
     const words = String(text || "").trim().split(/\s+/).filter(Boolean);
@@ -144,39 +145,119 @@ const SFCardMaker = (function () {
     ctx.fillText((subtitle || "Resultado real · Foto autorizada").slice(0, 56), W / 2, H - bottomH + 128);
   }
 
-  function drawCard() {
+  function drawProductSheet(ctx, W, H, title, subtitle, brand, accent, fontFam, badgeText) {
+    ctx.fillStyle = "#0D1426";
+    ctx.fillRect(0, 0, W, H);
+    const photoH = Math.round(H * 0.62);
+    if (uploadedImage) {
+      drawCover(ctx, uploadedImage, 0, 0, W, photoH);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, W, photoH);
+      g.addColorStop(0, accent);
+      g.addColorStop(1, "#10172A");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, photoH);
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ctx.font = "600 32px " + fontFam;
+      ctx.textAlign = "center";
+      ctx.fillText("Envie uma foto real do produto", W / 2, photoH / 2);
+    }
+    const fade = ctx.createLinearGradient(0, photoH - 120, 0, photoH);
+    fade.addColorStop(0, "rgba(13,20,38,0)");
+    fade.addColorStop(1, "#0D1426");
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, photoH - 120, W, 120);
+
+    if (badgeText) {
+      ctx.font = "800 30px " + fontFam;
+      const bw = Math.min(W - 120, ctx.measureText(badgeText).width + 64);
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.roundRect(54, 54, bw, 66, 33);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.fillText(badgeText, 86, 98);
+    }
+    if (logoImage) {
+      const ratio = logoImage.width / (logoImage.height || 1);
+      const lh = 64;
+      const lw = Math.min(180, lh * ratio);
+      ctx.drawImage(logoImage, W - lw - 54, 54, lw, lh);
+    }
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#45B8F5";
+    ctx.font = "700 26px " + fontFam;
+    ctx.fillText(brand.toUpperCase(), 64, photoH + 54);
+
+    ctx.fillStyle = "#F5F7FC";
+    ctx.font = "800 54px " + fontFam;
+    const lines = wrapLines(ctx, title, W - 128).slice(0, 3);
+    lines.forEach(function (ln, i) { ctx.fillText(ln, 64, photoH + 124 + i * 66); });
+
+    if (subtitle) {
+      ctx.fillStyle = "#B6C1D8";
+      ctx.font = "600 30px " + fontFam;
+      ctx.fillText(subtitle.slice(0, 54), 64, H - 64);
+    }
+  }
+
+  function drawCard(overrideSlide) {
     const canvas = A.$("#card-canvas");
     if (!canvas) return;
     const format = (A.$("#card-format") && A.$("#card-format").value) || "feed";
     const layout = (A.$("#card-layout") && A.$("#card-layout").value) || "normal";
+    const fontFam = (A.$("#card-font") && A.$("#card-font").value) || "Inter, Arial, sans-serif";
     const isStories = format === "stories";
+    const isPortrait = format === "portrait";
     canvas.width = 1080;
-    canvas.height = isStories ? 1920 : 1080;
+    canvas.height = isStories ? 1920 : (isPortrait ? 1350 : 1080);
     canvas.classList.toggle("is-stories", isStories);
+    canvas.classList.toggle("is-portrait", isPortrait);
 
+    const dims = isStories ? "1080×1920" : (isPortrait ? "1080×1350" : "1080×1080");
     const dlBtn = A.$("#card-download");
-    if (dlBtn) dlBtn.textContent = isStories ? "⬇️ Baixar PNG (1080×1920)" : "⬇️ Baixar PNG (1080×1080)";
+    if (dlBtn) dlBtn.textContent = "⬇️ Baixar PNG (" + dims + ")";
     const sizeLabel = A.$("#card-size-label");
     if (sizeLabel) {
-      sizeLabel.textContent = isStories
-        ? "Prévia ao vivo em 1080×1920 (formato Stories 9:16)."
-        : "Prévia ao vivo em 1080×1080 (formato feed Instagram).";
+      sizeLabel.textContent = "Prévia ao vivo em " + dims + (isStories ? " (Stories 9:16)." : (isPortrait ? " (Retrato 4:5)." : " (Feed 1:1)."));
     }
 
     const ctx = canvas.getContext("2d");
     const W = canvas.width;
     const H = canvas.height;
 
-    const title = (A.$("#card-title").value || "").trim() || "Seu marketing, no fluxo certo.";
-    const subtitle = (A.$("#card-subtitle").value || "").trim() || "Agende pelo link da bio";
+    const rawTitle = (A.$("#card-title").value || "").trim() || "Seu marketing, no fluxo certo.";
+    const rawSub = (A.$("#card-subtitle").value || "").trim() || "Agende pelo link da bio";
     const biz = SFStore.getBusiness();
     const brand = (A.$("#card-brand").value || "").trim() || (biz ? biz.name : "SocialFlow AI");
     const theme = A.$("#card-theme").value || "brand";
-    const customColor = (A.$("#card-custom-color") && A.$("#card-custom-color").value) || "#E11D48";
+    const customColor = (A.$("#card-custom-color") && A.$("#card-custom-color").value) || (biz && biz.brandColor) || "#715CF5";
     const accent = theme === "custom" ? customColor : "#715CF5";
+
+    let title = rawTitle;
+    let subtitle = rawSub;
+    const slideIdx = typeof overrideSlide === "number" ? overrideSlide : activeSlide;
+    if (layout === "carousel") {
+      if (slideIdx === 1) {
+        title = (A.$("#card-slide-2") && A.$("#card-slide-2").value.trim()) || "Mostre seu diferencial com clareza";
+        subtitle = "Slide 2 de 3 · Arraste para o lado →";
+      } else if (slideIdx === 2) {
+        title = (A.$("#card-slide-3") && A.$("#card-slide-3").value.trim()) || rawSub;
+        subtitle = "Slide 3 de 3 · " + (biz && biz.contact ? biz.contact : "Chame no link da bio");
+      } else {
+        subtitle = "Slide 1 de 3 · Arraste para o lado →";
+      }
+    }
 
     if (layout === "before-after") {
       drawBeforeAfter(ctx, W, H, title, subtitle, brand, accent);
+      return;
+    }
+    if (layout === "product") {
+      const badgeText = (A.$("#card-badge") && A.$("#card-badge").value.trim()) || "Disponível sob consulta";
+      drawProductSheet(ctx, W, H, title, subtitle, brand, accent, fontFam, badgeText);
       return;
     }
 
@@ -225,13 +306,13 @@ const SFCardMaker = (function () {
       topCursor += used + 12;
     }
     ctx.fillStyle = "#45B8F5";
-    ctx.font = "700 28px Inter, Arial, sans-serif";
+    ctx.font = "700 28px " + fontFam;
     ctx.textAlign = "center";
     ctx.fillText(brand.toUpperCase(), W / 2, topCursor);
 
     // 4. Título central com quebra de linha automática
     ctx.fillStyle = "#F5F7FC";
-    ctx.font = isStories ? "800 72px Inter, Arial, sans-serif" : "800 64px Inter, Arial, sans-serif";
+    ctx.font = (isStories ? "800 72px " : "800 64px ") + fontFam;
     const titleLines = wrapLines(ctx, title, W - 200).slice(0, 6);
     const lineHeight = isStories ? 88 : 78;
     const startY = H / 2 - ((titleLines.length - 1) * lineHeight) / 2 + (logoImage ? 25 : 0);
@@ -241,7 +322,7 @@ const SFCardMaker = (function () {
 
     // 5. Subtítulo / CTA em pílula
     if (subtitle) {
-      ctx.font = "600 32px Inter, Arial, sans-serif";
+      ctx.font = "600 32px " + fontFam;
       const subWidth = Math.min(W - 180, ctx.measureText(subtitle).width + 80);
       const pillX = (W - subWidth) / 2;
       const pillY = isStories ? H - 340 : H - 230;
@@ -307,14 +388,17 @@ const SFCardMaker = (function () {
     if (biz && A.$("#card-brand") && !A.$("#card-brand").value) {
       A.$("#card-brand").value = biz.name;
     }
+    if (biz && biz.brandColor && A.$("#card-custom-color")) {
+      A.$("#card-custom-color").value = biz.brandColor;
+    }
     drawCard();
   }
 
-  ["#card-title", "#card-subtitle", "#card-brand", "#card-theme"].forEach(function (sel) {
+  ["#card-title", "#card-subtitle", "#card-brand", "#card-theme", "#card-font", "#card-badge", "#card-slide-2", "#card-slide-3"].forEach(function (sel) {
     const el = A.$(sel);
     if (el) {
-      el.addEventListener("input", drawCard);
-      el.addEventListener("change", drawCard);
+      el.addEventListener("input", function () { drawCard(); });
+      el.addEventListener("change", function () { drawCard(); });
     }
   });
 
@@ -340,9 +424,41 @@ const SFCardMaker = (function () {
         el.classList.toggle("active", el === btn);
       });
       const isBA = mode === "before-after";
+      const isProd = mode === "product";
+      const isCar = mode === "carousel";
       if (A.$("#card-ba-fields")) A.$("#card-ba-fields").classList.toggle("hidden", !isBA);
       if (A.$("#card-single-photo-field")) A.$("#card-single-photo-field").classList.toggle("hidden", isBA);
+      if (A.$("#card-product-badge-field")) A.$("#card-product-badge-field").classList.toggle("hidden", !isProd);
+      if (A.$("#card-carousel-fields")) A.$("#card-carousel-fields").classList.toggle("hidden", !isCar);
       drawCard();
+    });
+  }
+
+  if (A.$("#card-slide-tabs")) {
+    A.$("#card-slide-tabs").addEventListener("click", function (event) {
+      const btn = event.target.closest("[data-slide]");
+      if (!btn) return;
+      activeSlide = Number(btn.dataset.slide) || 0;
+      A.$all("#card-slide-tabs .tab").forEach(function (el) {
+        el.classList.toggle("active", el === btn);
+      });
+      drawCard();
+    });
+  }
+
+  if (A.$("#card-download-all")) {
+    A.$("#card-download-all").addEventListener("click", function () {
+      const canvas = A.$("#card-canvas");
+      if (!canvas) return;
+      for (let i = 0; i < 3; i++) {
+        drawCard(i);
+        const link = document.createElement("a");
+        link.download = "socialflow-carrossel-slide-" + (i + 1) + ".png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+      drawCard(activeSlide);
+      A.toast("Os 3 slides do carrossel foram baixados em PNG!", "success");
     });
   }
 
