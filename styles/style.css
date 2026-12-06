@@ -2684,3 +2684,30 @@ html[data-theme="light"] .mode-badge.is-demo { color: #B45309; }
 @media (max-width: 900px) {
   .dash-split { grid-template-columns: 1fr; }
 }
+
+/* Chat do Consultor IA (Etapa 03) */
+.chat-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.chat-msg {
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  max-width: 88%;
+}
+.chat-msg.is-user {
+  align-self: flex-end;
+  background: rgba(113, 92, 245, 0.20);
+  border: 1px solid rgba(113, 92, 245, 0.36);
+}
+.chat-msg.is-ai {
+  align-self: flex-start;
+  background: var(--superficie-2);
+  border: 1px solid var(--borda-sutil);
+}
