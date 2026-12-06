@@ -229,9 +229,11 @@
 
           <div class="field">
             <label for="biz-niche">Segmento <span class="required">*</span></label>
+            <input id="biz-niche-search" type="search" maxlength="50" placeholder="Buscar segmento ou sinônimo (ex.: café, pet, imóvel)…" style="margin-bottom: 6px;">
             <select id="biz-niche" name="niche">
               <option value="">Selecione…</option>
             </select>
+            <span class="field-hint" id="biz-niche-hint">55 segmentos organizados por categoria.</span>
             <span class="field-error" data-error-for="biz-niche"></span>
           </div>
 
@@ -321,6 +323,39 @@
           <input id="cat-item-detail" maxlength="120" placeholder="Detalhe/prazo/preço real (ex.: Encomenda 24h)">
           <button type="button" class="btn btn-primary btn-sm" id="cat-add-btn">+ Adicionar ao catálogo</button>
         </div>
+      </div>
+
+      <!-- Especialista em Posicionamento de Marca (Guia Versionado — 08) -->
+      <div class="card spot-card" id="brand-guide-card">
+        <div class="card-header">
+          <h2>Guia de Posicionamento de Marca</h2>
+          <span class="tag tag-blue" id="brand-guide-version">Sem versão salva</span>
+        </div>
+        <p class="small muted" style="margin-bottom: 14px;">
+          Defina como sua marca deve falar em todos os geradores. Cada salvamento cria uma nova versão sem apagar o histórico anterior.
+        </p>
+        <div class="form-grid">
+          <div class="field field-full">
+            <label for="brand-value-prop">Proposta de valor (o que torna seu negócio único)</label>
+            <input id="brand-value-prop" maxlength="200" placeholder="Ex.: Bolos artesanais feitos no dia com ingredientes selecionados no Batel">
+          </div>
+          <div class="field field-full">
+            <label for="brand-personality">Personalidade e estilo de linguagem</label>
+            <input id="brand-personality" maxlength="160" placeholder="Ex.: Acolhedora, transparente nos prazos e sem exageros">
+          </div>
+          <div class="field">
+            <label for="brand-preferred">Palavras preferidas (separadas por vírgula)</label>
+            <input id="brand-preferred" maxlength="160" placeholder="Ex.: artesanal, feito no dia, sob encomenda">
+          </div>
+          <div class="field">
+            <label for="brand-avoided">Palavras evitadas (separadas por vírgula)</label>
+            <input id="brand-avoided" maxlength="160" placeholder="Ex.: imperdível, barato, milagre, o melhor do mundo">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="brand-guide-save">Salvar nova versão do guia</button>
+        </div>
+        <div id="brand-guide-history" class="small muted" style="margin-top: 12px;"></div>
       </div>
     </section>
 
