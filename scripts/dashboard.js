@@ -175,6 +175,48 @@
         '<button type="button" class="btn btn-primary btn-sm quick-idea-btn" data-product="' + A.escapeHtml(focusName) + '" data-goal="' + recGoal + '" data-notes="' + A.escapeHtml(catItem ? (catItem.detail || "") : "") + '">Criar agora →</button>';
     }
 
+    // Missões diárias de marketing (02 — persistidas por empresa e data local)
+    const missionsBox = A.$("#dash-missions-list");
+    const missionsTag = A.$("#dash-missions-tag");
+    if (missionsBox && SFStore.getMissionsState) {
+      const todayKey = A.toISODate(new Date());
+      const bizId = business ? business.id : "demo";
+      const mainProd = (business && business.catalog && business.catalog[0] && business.catalog[0].name) || (niche.sampleProducts[0] || "serviço principal");
+      const defaultPool = [
+        { id: "m1", title: "Publicar bastidores de " + mainProd, reason: "Bastidores geram confiança antes de oferecer.", time: "5 min", format: "Stories", route: "legendas", done: false, snoozed: false },
+        { id: "m2", title: "Responder 1 dúvida comum do WhatsApp em post", reason: "Economiza tempo no atendimento e atrai clientes locais.", time: "8 min", format: "Feed", route: "legendas", done: false, snoozed: false },
+        { id: "m3", title: "Gravar 1 vídeo curto (15–25s) sem aparecer", reason: "Reels simples ampliam o alcance orgânico no bairro.", time: "10 min", format: "Reels", route: "reels", done: false, snoozed: false },
+        { id: "m4", title: "Revisar e atualizar sua Bio ou Oferta da semana", reason: "Perfil claro facilita o cliente chamar no link.", time: "5 min", format: "Bio", route: "bio", done: false, snoozed: false }
+      ];
+      let savedMissions = SFStore.getMissionsState(bizId, todayKey);
+      if (!savedMissions || !savedMissions.length) {
+        savedMissions = defaultPool.slice(0, 3);
+        SFStore.saveMissionsState(bizId, todayKey, savedMissions);
+      }
+      const doneM = savedMissions.filter(function (m) { return m.done; }).length;
+      if (missionsTag) missionsTag.textContent = doneM + " de " + savedMissions.length + " concluídas hoje";
+
+      missionsBox.innerHTML = savedMissions.map(function (m, idx) {
+        return (
+          '<div class="catalog-row mission-row' + (m.done ? " is-done" : "") + (m.snoozed ? " is-snoozed" : "") + '">' +
+            '<div>' +
+              '<strong>' + A.escapeHtml(m.title) + "</strong>" +
+              '<p class="small muted" style="margin:2px 0 0;">' + A.escapeHtml(m.reason) + " · " + A.escapeHtml(m.time) + " · " + A.escapeHtml(m.format) + (m.snoozed ? " · Adiada" : "") + "</p>" +
+            "</div>" +
+            '<div class="item-actions" style="margin-top:0;">' +
+              '<a href="#' + A.escapeHtml(m.route) + '" class="btn btn-secondary btn-sm">Abrir</a>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-mission-done="' + idx + '">' + (m.done ? "✓ Feita" : "Concluir") + "</button>" +
+              '<button type="button" class="btn btn-ghost btn-sm" data-mission-snooze="' + idx + '">' + (m.snoozed ? "Retomar" : "Adiar") + "</button>" +
+              '<button type="button" class="btn btn-ghost btn-sm" data-mission-swap="' + idx + '" title="Substituir missão">↻</button>' +
+            "</div>" +
+          "</div>"
+        );
+      }).join("");
+
+      missionsBox.dataset.bizId = bizId;
+      missionsBox.dataset.dateKey = todayKey;
+    }
+
     // Conteúdos aguardando sua revisão (rascunho ou ideia)
     const revBox = A.$("#dash-review-list");
     const revCount = A.$("#dash-review-count");
@@ -288,6 +330,47 @@
       if (!btn) return;
       const post = SFStore.getPost(btn.dataset.reviewId);
       if (post) A.openPostModal(post);
+    });
+  }
+
+  const missionsArea = A.$("#dash-missions-list");
+  if (missionsArea) {
+    missionsArea.addEventListener("click", function (e) {
+      const bizId = missionsArea.dataset.bizId || "demo";
+      const dateKey = missionsArea.dataset.dateKey || A.toISODate(new Date());
+      const list = SFStore.getMissionsState ? SFStore.getMissionsState(bizId, dateKey) : null;
+      if (!list) return;
+
+      const doneBtn = e.target.closest("[data-mission-done]");
+      if (doneBtn) {
+        const i = Number(doneBtn.dataset.missionDone);
+        list[i].done = !list[i].done;
+        if (list[i].done) list[i].snoozed = false;
+        SFStore.saveMissionsState(bizId, dateKey, list);
+        renderDashboard();
+        return;
+      }
+      const snoozeBtn = e.target.closest("[data-mission-snooze]");
+      if (snoozeBtn) {
+        const i = Number(snoozeBtn.dataset.missionSnooze);
+        list[i].snoozed = !list[i].snoozed;
+        SFStore.saveMissionsState(bizId, dateKey, list);
+        renderDashboard();
+        return;
+      }
+      const swapBtn = e.target.closest("[data-mission-swap]");
+      if (swapBtn) {
+        const i = Number(swapBtn.dataset.missionSwap);
+        const alts = [
+          { title: "Criar 1 Card PNG com foto real do negócio", reason: "Artes próprias destacam a identidade visual no feed.", time: "6 min", format: "Card PNG", route: "card" },
+          { title: "Montar 1 oferta clara com validade real", reason: "Ofertas objetivas geram perguntas no WhatsApp.", time: "7 min", format: "Oferta", route: "ofertas" },
+          { title: "Avaliar uma legenda antiga antes de repostar", reason: "Pequenos ajustes no gancho e CTA melhoram a clareza.", time: "4 min", format: "Avaliador", route: "avaliador" }
+        ];
+        const pick = alts[Math.floor(Math.random() * alts.length)];
+        list[i] = Object.assign({ id: "swap-" + Date.now(), done: false, snoozed: false }, pick);
+        SFStore.saveMissionsState(bizId, dateKey, list);
+        renderDashboard();
+      }
     });
   }
 
