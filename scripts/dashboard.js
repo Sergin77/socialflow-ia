@@ -152,6 +152,12 @@
     animateNumber(A.$("#dash-opp-clicks"), totals.clicks);
     animateNumber(A.$("#dash-opp-orders"), totals.orders);
 
+    // 09. SocialFlow Score (5 dimensões de 0 a 20 — verificável e com proteção contra dados insuficientes)
+    renderSocialFlowScore(business, posts, scheduledThisWeek, weeklyTarget);
+
+    // 10. Relatório Semanal Inteligente (isolado por empresa ativa)
+    renderWeeklyReport(business, posts, monday, weekStart, weekEnd, totals);
+
     const nicheId = business ? business.niche : "barbearia";
     const niche = DEMO_CONTENT.niches.find(function (n) { return n.id === nicheId; }) || DEMO_CONTENT.niches[0];
 
@@ -371,6 +377,165 @@
         SFStore.saveMissionsState(bizId, dateKey, list);
         renderDashboard();
       }
+    });
+  }
+
+  let lastWeeklyReportData = null;
+
+  function renderSocialFlowScore(business, posts, scheduledThisWeek, weeklyTarget) {
+    const body = A.$("#dash-score-body");
+    const badge = A.$("#dash-score-badge");
+    if (!body) return;
+
+    if (!business || !posts.length) {
+      if (badge) badge.textContent = "Diagnóstico parcial";
+      body.innerHTML =
+        '<p class="small muted" style="margin-bottom:10px;">Dados insuficientes para calcular uma nota total confiável (sem nota enganosa).</p>' +
+        '<ul class="small" style="margin:0;padding-left:18px;color:var(--texto-2);">' +
+          "<li>" + (business ? "✓ Empresa cadastrada" : "Pendente: cadastre sua empresa em Minha empresa") + "</li>" +
+          "<li>" + (posts.length ? "✓ Conteúdos criados" : "Pendente: salve pelo menos 1 conteúdo para ativar o Score") + "</li>" +
+        "</ul>";
+      return;
+    }
+
+    // 1. Identidade & Marca (0-20)
+    let idScore = 8;
+    if (business.city || business.hours || business.contact) idScore += 4;
+    if (business.catalog && business.catalog.length) idScore += 4;
+    if (business.brandGuide && business.brandGuide.version) idScore += 4;
+
+    // 2. Frequência semanal (0-20)
+    const freqScore = Math.min(20, Math.round((scheduledThisWeek / Math.max(1, weeklyTarget)) * 20));
+
+    // 3. Qualidade & Revisão (0-20)
+    const reviewed = posts.filter(function (p) { return p.status === "aprovado" || p.status === "publicado"; }).length;
+    const qualScore = Math.min(20, Math.round((reviewed / posts.length) * 20));
+
+    // 4. Planejamento no Calendário (0-20)
+    const withDate = posts.filter(function (p) { return Boolean(p.scheduled_for); }).length;
+    const planScore = Math.min(20, Math.round((withDate / posts.length) * 20));
+
+    // 5. Clareza de Oferta & CTA (0-20)
+    const withCta = posts.filter(function (p) { return Boolean(p.cta && p.cta.trim().length >= 6); }).length;
+    const ctaScore = Math.min(20, Math.round((withCta / posts.length) * 20));
+
+    const total = idScore + freqScore + qualScore + planScore + ctaScore;
+    if (badge) badge.textContent = total + " / 100 · Verificável";
+
+    const dims = [
+      { label: "Identidade e marca", val: idScore, ev: business.brandGuide ? "Guia v" + business.brandGuide.version + " ativo" : "Complete catálogo e Guia de Marca" },
+      { label: "Frequência semanal", val: freqScore, ev: scheduledThisWeek + " de " + weeklyTarget + " posts na semana" },
+      { label: "Qualidade e revisão", val: qualScore, ev: reviewed + " de " + posts.length + " revisado(s)/publicado(s)" },
+      { label: "Planejamento", val: planScore, ev: withDate + " de " + posts.length + " com data no calendário" },
+      { label: "Clareza de CTA", val: ctaScore, ev: withCta + " de " + posts.length + " com chamada para ação" }
+    ];
+
+    body.innerHTML =
+      '<div class="item-list" style="gap:6px;margin-bottom:10px;">' +
+        dims.map(function (d) {
+          return '<div class="catalog-row" style="padding:8px 10px;"><div><strong style="font-size:0.8rem;">' + d.label + '</strong><span class="small muted" style="display:block;font-size:0.72rem;">' + A.escapeHtml(d.ev) + '</span></div><strong style="color:var(--azul);">' + d.val + "/20</strong></div>";
+        }).join("") +
+      "</div>" +
+      '<p class="small muted" style="margin:0;font-size:0.74rem;">Mede maturidade da rotina editorial (dados manuais/locais) — <strong>não mede vendas</strong>.</p>';
+  }
+
+  function renderWeeklyReport(business, posts, monday, weekStart, weekEnd, totals) {
+    const body = A.$("#dash-report-body");
+    if (!body) return;
+    const prevStart = A.toISODate(A.addDays(monday, -7));
+    const prevEnd = A.toISODate(A.addDays(monday, -1));
+
+    const thisWeekPosts = posts.filter(function (p) { return p.scheduled_for && p.scheduled_for >= weekStart && p.scheduled_for <= weekEnd; });
+    const prevWeekPosts = posts.filter(function (p) { return p.scheduled_for && p.scheduled_for >= prevStart && p.scheduled_for <= prevEnd; });
+
+    const drafts = posts.filter(function (p) { return p.status === "ideia" || p.status === "rascunho"; }).length;
+    const approved = posts.filter(function (p) { return p.status === "aprovado"; }).length;
+    const published = posts.filter(function (p) { return p.status === "publicado"; }).length;
+
+    const todayKey = A.toISODate(new Date());
+    const missions = (SFStore.getMissionsState && business) ? SFStore.getMissionsState(business.id, todayKey) : null;
+    const missionsDone = missions ? missions.filter(function (m) { return m.done; }).length : 0;
+    const missionsTotal = missions ? missions.length : 0;
+
+    const hasAnyMetric = (totals.contacts + totals.clicks + totals.orders) > 0;
+    const metricsLabel = hasAnyMetric
+      ? (totals.contacts + " contato(s) · " + totals.clicks + " clique(s) · " + totals.orders + " pedido(s) (manuais)")
+      : "Não informado (preenchimento manual opcional)";
+
+    const nextStep = drafts > 0
+      ? "Revise os " + drafts + " rascunho(s)/ideia(s) pendentes para liberar no calendário."
+      : (thisWeekPosts.length < ((business && business.weeklyCapacity) || 3)
+        ? "Agende mais conteúdos para atingir sua meta semanal."
+        : "Ótima constância! Anote os contatos recebidos nos posts publicados.");
+
+    const periodText = A.formatDate(weekStart) + " a " + A.formatDate(weekEnd);
+    const bizName = business ? business.name : "Nenhuma empresa ativa";
+
+    lastWeeklyReportData = {
+      app: "SocialFlow AI",
+      business: bizName,
+      period: periodText,
+      generated_at: new Date().toISOString(),
+      source: "Dados internos do SocialFlow AI + métricas manuais informadas pelo usuário",
+      counts: {
+        total_saved: posts.length,
+        drafts_or_ideas: drafts,
+        scheduled_approved: approved,
+        published: published,
+        scheduled_this_week: thisWeekPosts.length,
+        scheduled_prev_week: prevWeekPosts.length,
+        missions_done_today: missionsDone,
+        missions_total_today: missionsTotal
+      },
+      manual_metrics: hasAnyMetric ? totals : "Não informado",
+      next_step: nextStep
+    };
+
+    body.innerHTML =
+      '<p class="small muted" style="margin-bottom:10px;"><strong>Empresa:</strong> ' + A.escapeHtml(bizName) + " · <strong>Período:</strong> " + periodText + "</p>" +
+      '<div class="item-list" style="gap:6px;margin-bottom:10px;font-size:0.82rem;">' +
+        '<div class="catalog-row" style="padding:8px 10px;"><span>Status dos conteúdos</span><strong>' + drafts + " rasc. · " + approved + " agend. · " + published + " publ.</strong></div>" +
+        '<div class="catalog-row" style="padding:8px 10px;"><span>Comparação semanal</span><strong>' + thisWeekPosts.length + " esta sem. vs. " + prevWeekPosts.length + " sem. ant.</strong></div>" +
+        '<div class="catalog-row" style="padding:8px 10px;"><span>Métricas manuais</span><strong style="text-align:right;">' + A.escapeHtml(metricsLabel) + "</strong></div>" +
+      "</div>" +
+      '<div class="strategy-box" style="margin-bottom:0;font-size:0.8rem;"><strong>Próximo passo:</strong> ' + A.escapeHtml(nextStep) + "</div>";
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  if (A.$("#report-export-txt")) {
+    A.$("#report-export-txt").addEventListener("click", function () {
+      if (!lastWeeklyReportData) return;
+      const r = lastWeeklyReportData;
+      const txt =
+        "RELATÓRIO SEMANAL — SocialFlow AI\n" +
+        "Empresa: " + r.business + "\n" +
+        "Período: " + r.period + "\n" +
+        "Fonte: " + r.source + "\n\n" +
+        "- Rascunhos/Ideias: " + r.counts.drafts_or_ideas + "\n" +
+        "- Agendados (aprovados): " + r.counts.scheduled_approved + "\n" +
+        "- Publicados: " + r.counts.published + "\n" +
+        "- Semana atual vs. anterior: " + r.counts.scheduled_this_week + " vs. " + r.counts.scheduled_prev_week + "\n" +
+        "- Métricas manuais: " + (typeof r.manual_metrics === "string" ? r.manual_metrics : JSON.stringify(r.manual_metrics)) + "\n\n" +
+        "Próximo passo sugerido: " + r.next_step + "\n";
+      downloadFile("socialflow-relatorio-semanal.txt", txt, "text/plain;charset=utf-8");
+      A.toast("Relatório semanal exportado em .txt!", "success");
+    });
+  }
+
+  if (A.$("#report-export-json")) {
+    A.$("#report-export-json").addEventListener("click", function () {
+      if (!lastWeeklyReportData) return;
+      downloadFile("socialflow-relatorio-semanal.json", JSON.stringify(lastWeeklyReportData, null, 2), "application/json;charset=utf-8");
+      A.toast("Relatório semanal exportado em .json!", "success");
     });
   }
 
