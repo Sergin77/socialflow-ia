@@ -27,8 +27,10 @@
       <li class="nav-section-label">Criação</li>
       <li><button class="nav-item" data-view="dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>Dashboard</button></li>
       <li><button class="nav-item" data-view="legendas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg></span>Gerar legenda</button></li>
+      <li><button class="nav-item" data-view="campanha"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>Campanha completa</button></li>
       <li><button class="nav-item" data-view="reels"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 16 12 10 15 10 9"/></svg></span>Ideias para Reels</button></li>
       <li><button class="nav-item" data-view="card"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>Criar Card</button></li>
+      <li><button class="nav-item" data-view="bio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Gerador de Bio</button></li>
       <li class="nav-section-label">Organização</li>
       <li><button class="nav-item" data-view="calendario"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>Calendário</button></li>
       <li><button class="nav-item" data-view="respostas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Respostas rápidas</button></li>
@@ -62,6 +64,15 @@
     <!-- ========== TELA: DASHBOARD ========== -->
     <section class="view" id="view-dashboard" data-title="Dashboard">
       <p class="view-intro">Resumo do seu marketing nesta semana.</p>
+
+      <!-- Barra guiada de 3 passos (P0) -->
+      <div class="card spot-card" id="dash-guided-card">
+        <div class="card-header">
+          <h2>Caminho rápido até seu 1º post pronto</h2>
+          <span class="tag tag-blue" id="guided-progress-tag">0 de 3 concluídos</span>
+        </div>
+        <div class="guided-steps" id="dash-guided-bar"></div>
+      </div>
 
       <div class="card hidden" id="dash-no-business" style="border-color: var(--roxo);">
         <div class="card-header">
@@ -107,12 +118,37 @@
         </div>
       </div>
 
+      <!-- Meta realista da semana + Medição de oportunidades (P1 + P2) -->
+      <div class="card spot-card" id="dash-consistency-card">
+        <div class="card-header">
+          <h2>Constância e oportunidades registradas</h2>
+          <span class="tag tag-blue" id="dash-goal-label">0 de 3 posts na semana</span>
+        </div>
+        <div class="progress" style="margin-bottom: 10px;"><div class="progress-bar" id="dash-goal-bar"></div></div>
+        <p class="small muted" style="margin-bottom: 14px;">
+          Meta realista: <strong>3 publicações por semana</strong> já mantêm seu perfil ativo sem cansar a equipe. Anote os contatos recebidos ao editar um post publicado.
+        </p>
+        <div class="opp-metrics">
+          <div class="opp-box"><strong id="dash-opp-contacts">0</strong><span>Contatos (DM/WhatsApp)</span></div>
+          <div class="opp-box"><strong id="dash-opp-clicks">0</strong><span>Cliques no link</span></div>
+          <div class="opp-box"><strong id="dash-opp-orders">0</strong><span>Pedidos / Agendamentos</span></div>
+        </div>
+      </div>
+
       <div class="card spot-card">
         <div class="card-header">
           <h2>Ideias rápidas para postar hoje</h2>
           <span class="tag">1 clique para gerar</span>
         </div>
         <div class="quick-ideas" id="quick-ideas-list"></div>
+      </div>
+
+      <div class="card spot-card">
+        <div class="card-header">
+          <h2>Datas comemorativas do mês</h2>
+          <span class="tag tag-blue" id="dates-month-tag">Calendário comercial</span>
+        </div>
+        <div class="quick-ideas" id="commemorative-dates-list"></div>
       </div>
 
       <div class="card spot-card">
@@ -176,6 +212,22 @@
             <span class="field-error" data-error-for="biz-tone"></span>
           </div>
 
+          <div class="field">
+            <label for="biz-city">Cidade / Bairro (opcional)</label>
+            <input id="biz-city" name="city" maxlength="80" placeholder="Ex.: Centro · Curitiba/PR">
+          </div>
+
+          <div class="field">
+            <label for="biz-hours">Horário de atendimento (opcional)</label>
+            <input id="biz-hours" name="hours" maxlength="80" placeholder="Ex.: Ter a Sáb, 9h às 19h">
+          </div>
+
+          <div class="field field-full">
+            <label for="biz-contact">WhatsApp ou Link principal (opcional)</label>
+            <input id="biz-contact" name="contact" maxlength="120" placeholder="Ex.: Link na bio ou WhatsApp (41) 99999-0000">
+            <span class="field-hint">A IA usa cidade, horário e contato reais para evitar inventar informações.</span>
+          </div>
+
           <div class="field field-full">
             <label for="biz-description">Descrição do negócio</label>
             <textarea id="biz-description" name="description" maxlength="400"
@@ -190,6 +242,23 @@
           <button type="button" class="btn btn-danger hidden" id="biz-delete">🗑️ Excluir</button>
         </div>
       </form>
+
+      <!-- Catálogo rápido de produtos/serviços reais (P0) -->
+      <div class="card spot-card" id="biz-catalog-card">
+        <div class="card-header">
+          <h2>Catálogo rápido de produtos ou serviços</h2>
+          <span class="tag tag-blue">Até 10 itens · usado em 1 clique no gerador</span>
+        </div>
+        <p class="small muted" style="margin-bottom: 14px;">
+          Cadastre seus serviços, prazos ou preços reais para a IA usar somente informações verdadeiras do seu negócio.
+        </p>
+        <div class="item-list" id="biz-catalog-list" style="margin-bottom: 14px;"></div>
+        <div class="toolbar" style="margin-bottom: 0;">
+          <input id="cat-item-name" maxlength="60" placeholder="Produto/serviço (ex.: Bolo de pistache)">
+          <input id="cat-item-detail" maxlength="120" placeholder="Detalhe/prazo/preço real (ex.: Encomenda 24h)">
+          <button type="button" class="btn btn-primary btn-sm" id="cat-add-btn">+ Adicionar ao catálogo</button>
+        </div>
+      </div>
     </section>
 
     <!-- ========== TELA: GERADOR DE LEGENDAS ========== -->
@@ -202,6 +271,10 @@
       </div>
 
       <form class="card" id="caption-form" novalidate>
+        <div id="cap-catalog-wrap" class="catalog-quick-wrap hidden">
+          <p class="small muted" style="margin: 0 0 8px;"><strong>Usar item do seu catálogo (1 clique):</strong></p>
+          <div class="biz-switcher" id="cap-catalog-pills" style="margin-bottom: 14px;"></div>
+        </div>
         <div class="form-grid">
           <div class="field">
             <label for="cap-niche">Segmento <span class="required">*</span></label>
@@ -293,6 +366,57 @@
           <button type="button" class="btn btn-ghost" id="caption-tip">💡 Modo Dica</button>
           <button type="button" class="btn btn-ghost" id="caption-behind">🎬 Bastidores</button>
         </div>
+      </div>
+    </section>
+
+    <!-- ========== TELA: CAMPANHA COMPLETA (FEED + STORIES + REELS) ========== -->
+    <section class="view" id="view-campanha" data-title="Campanha completa">
+      <p class="view-intro">Escolha um objetivo de campanha e gere de uma vez Feed, Stories e Reels alinhados para a mesma oferta.</p>
+
+      <form class="card" id="campaign-form" novalidate>
+        <div id="camp-catalog-wrap" class="catalog-quick-wrap hidden">
+          <p class="small muted" style="margin: 0 0 8px;"><strong>Escolher do seu catálogo (1 clique):</strong></p>
+          <div class="biz-switcher" id="camp-catalog-pills" style="margin-bottom: 14px;"></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="camp-type">Tipo de campanha <span class="required">*</span></label>
+            <select id="camp-type">
+              <option value="vagas">Preencher vagas da semana (terça a quinta)</option>
+              <option value="encomendas">Encomendas / Data comemorativa</option>
+              <option value="experimental">Aula experimental / Avaliação / Orçamento</option>
+              <option value="matriculas">Nova turma / Lançamento de coleção</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="camp-product">Produto ou serviço em foco <span class="required">*</span></label>
+            <input id="camp-product" maxlength="80" placeholder="Ex.: Corte + barba, bolo de pistache…">
+            <span class="field-error" data-error-for="camp-product"></span>
+          </div>
+
+          <div class="field field-full">
+            <label for="camp-notes">Detalhes reais da campanha (horários, prazos, condições)</label>
+            <textarea id="camp-notes" rows="2" maxlength="360"
+              placeholder="Ex.: horários livres terça e quarta à tarde, encomendas até quinta 18h…"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Gerar campanha (Feed + Stories + Reels)</button>
+        </div>
+      </form>
+
+      <div class="card hidden" id="campaign-result">
+        <div class="card-header">
+          <h2 id="campaign-result-title">Campanha pronta (3 peças)</h2>
+          <div class="card-header-actions">
+            <span class="tag" id="campaign-result-tag">Feed · Stories · Reels</span>
+            <button type="button" class="btn btn-primary btn-sm" id="campaign-schedule-all">Agendar as 3 peças no Calendário</button>
+          </div>
+        </div>
+        <div class="campaign-grid" id="campaign-output"></div>
       </div>
     </section>
 
@@ -399,6 +523,44 @@
               </div>
             </div>
             <div class="field">
+              <label>Layout da arte</label>
+              <div class="tabs" id="card-layout-tabs" style="margin-bottom: 0;">
+                <button type="button" class="tab active" data-layout="normal">Card com Logo</button>
+                <button type="button" class="tab" data-layout="before-after">Antes e Depois</button>
+              </div>
+              <input type="hidden" id="card-layout" value="normal">
+            </div>
+            <div class="field">
+              <label for="card-logo">Logo da sua marca (opcional · salva no aparelho)</label>
+              <div class="file-upload-row">
+                <label for="card-logo" class="btn btn-secondary btn-sm file-upload-label">Enviar logo</label>
+                <span class="small muted file-upload-name" id="card-logo-name">Nenhuma logo salva</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="card-clear-logo">Remover</button>
+                <input type="file" id="card-logo" accept="image/*" class="file-input-hidden">
+              </div>
+            </div>
+            <div id="card-ba-fields" class="hidden" style="display: grid; gap: 12px;">
+              <div class="notice notice-warning" style="margin-bottom: 0;">
+                Use fotos de <strong>Antes e Depois</strong> apenas com autorização expressa do cliente.
+              </div>
+              <div class="field">
+                <label for="card-photo-before">Foto 1 — ANTES</label>
+                <div class="file-upload-row">
+                  <label for="card-photo-before" class="btn btn-secondary btn-sm file-upload-label">Escolher foto Antes</label>
+                  <span class="small muted file-upload-name" id="card-before-name">Nenhuma selecionada</span>
+                  <input type="file" id="card-photo-before" accept="image/*" class="file-input-hidden">
+                </div>
+              </div>
+              <div class="field">
+                <label for="card-photo-after">Foto 2 — DEPOIS</label>
+                <div class="file-upload-row">
+                  <label for="card-photo-after" class="btn btn-secondary btn-sm file-upload-label">Escolher foto Depois</label>
+                  <span class="small muted file-upload-name" id="card-after-name">Nenhuma selecionada</span>
+                  <input type="file" id="card-photo-after" accept="image/*" class="file-input-hidden">
+                </div>
+              </div>
+            </div>
+            <div class="field" id="card-single-photo-field">
               <label for="card-photo">Foto de fundo (opcional)</label>
               <div class="file-upload-row">
                 <label for="card-photo" class="btn btn-secondary btn-sm file-upload-label">📷 Escolher foto</label>
@@ -418,6 +580,46 @@
           <canvas id="card-canvas" width="1080" height="1080"></canvas>
           <p class="small muted" id="card-size-label">Prévia ao vivo em 1080×1080 (formato feed Instagram).</p>
         </div>
+      </div>
+    </section>
+
+    <!-- ========== TELA: GERADOR DE BIO ========== -->
+    <section class="view" id="view-bio" data-title="Gerador de Bio">
+      <p class="view-intro">Monte 3 opções de Bio prontas para o Instagram (até 150 caracteres) ou WhatsApp Business (até 250 caracteres).</p>
+
+      <form class="card" id="bio-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="bio-channel">Onde vai usar?</label>
+            <select id="bio-channel">
+              <option value="instagram">Instagram (máx. 150 caracteres)</option>
+              <option value="whatsapp">WhatsApp Business (máx. 250 caracteres)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bio-city">Cidade ou bairro (opcional)</label>
+            <input id="bio-city" maxlength="50" placeholder="Ex.: Centro · Curitiba">
+          </div>
+          <div class="field field-full">
+            <label for="bio-diff">Seu diferencial principal</label>
+            <input id="bio-diff" maxlength="100" placeholder="Ex.: Bolos artesanais sob encomenda feitos no dia">
+          </div>
+          <div class="field field-full">
+            <label for="bio-cta">Chamada para ação (CTA)</label>
+            <input id="bio-cta" maxlength="70" placeholder="Ex.: Peça ou agende pelo WhatsApp" value="Agende ou peça pelo link abaixo">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Gerar 3 opções de Bio</button>
+        </div>
+      </form>
+
+      <div class="hidden" id="bio-result">
+        <div class="card-header">
+          <h2>Opções prontas para copiar</h2>
+          <span class="tag">Editáveis com contador ao vivo</span>
+        </div>
+        <div id="bio-output"></div>
       </div>
     </section>
 
@@ -455,18 +657,29 @@
           </div>
         </div>
 
-        <!-- Planejar a semana inteira (simulado) -->
-        <form class="toolbar" id="week-plan-form" novalidate>
-          <div class="field">
-            <input id="week-product" maxlength="60" placeholder="Ex.: corte degradê, combo…" aria-label="Produto ou serviço da semana">
-            <span class="field-error" data-error-for="week-product"></span>
+        <!-- Planejar a semana inteira (7 dias com IA ou demonstração) -->
+        <form id="week-plan-form" novalidate style="margin-bottom: 18px;">
+          <div class="toolbar" style="margin-bottom: 10px;">
+            <div class="field">
+              <input id="week-product" maxlength="60" placeholder="Produto/serviço foco da semana (ex.: bolo de pistache)" aria-label="Produto ou serviço da semana">
+              <span class="field-error" data-error-for="week-product"></span>
+            </div>
+            <div class="field">
+              <select id="week-goal" aria-label="Objetivo da semana"></select>
+              <span class="field-error" data-error-for="week-goal"></span>
+            </div>
+            <div class="field">
+              <button type="submit" class="btn btn-primary btn-sm">Montar semana (7 dias)</button>
+            </div>
           </div>
-          <div class="field">
-            <select id="week-goal" aria-label="Objetivo da semana"></select>
-            <span class="field-error" data-error-for="week-goal"></span>
-          </div>
-          <div class="field">
-            <button type="submit" class="btn btn-primary btn-sm">✨ Planejar semana (demo)</button>
+          <div class="form-grid" style="grid-template-columns: 1fr auto; align-items: center; gap: 10px;">
+            <div class="field">
+              <input id="week-notes" maxlength="260" placeholder="Instrução opcional para a semana (ex.: foco em encomendas de sexta e bastidores)" aria-label="Instrução opcional para a semana">
+            </div>
+            <label class="checkbox-field" for="week-web-search" style="padding: 8px 12px; font-size: 0.82rem;">
+              <input type="checkbox" id="week-web-search" checked>
+              <span>Pesquisar tendências na web</span>
+            </label>
           </div>
         </form>
 
@@ -604,6 +817,23 @@
         <label for="post-visual">Ideia visual</label>
         <input id="post-visual" maxlength="300">
       </div>
+      <div class="field field-full">
+        <label>Resultados reais após publicar (opcional · preenchido por você)</label>
+        <div class="metrics-row">
+          <div>
+            <span class="field-hint">Contatos (DM/WhatsApp)</span>
+            <input type="number" id="post-contacts" min="0" value="0">
+          </div>
+          <div>
+            <span class="field-hint">Cliques no link</span>
+            <input type="number" id="post-clicks" min="0" value="0">
+          </div>
+          <div>
+            <span class="field-hint">Pedidos / Agendamentos</span>
+            <input type="number" id="post-orders" min="0" value="0">
+          </div>
+        </div>
+      </div>
     </div>
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">Salvar</button>
@@ -627,9 +857,11 @@
 <script src="scripts/app.js"></script>
 <script src="scripts/dashboard.js"></script>
 <script src="scripts/generator.js"></script>
+<script src="scripts/campaign.js"></script>
 <script src="scripts/calendar.js"></script>
 <script src="scripts/history.js"></script>
 <script src="scripts/cardmaker.js"></script>
+<script src="scripts/bio.js"></script>
 <script src="scripts/replies.js"></script>
 <script src="scripts/effects.js"></script>
 </body>
