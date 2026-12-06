@@ -409,15 +409,35 @@ const SFStore = (function () {
     }, { contacts: 0, clicks: 0, orders: 0 });
   }
 
+  function exportUserData() {
+    const businesses = state.businesses.map(function (b) {
+      return Object.assign(clone(b), getBusinessExtras(b.id));
+    });
+    const posts = state.posts.map(function (p) {
+      return Object.assign(clone(p), { metrics: getPostMetrics(p.id) });
+    });
+    return {
+      app: "SocialFlow AI",
+      exported_at: nowISO(),
+      settings: clone(state.settings),
+      businesses: businesses,
+      posts: posts
+    };
+  }
+
+  function getAllPostsRaw() {
+    return clone(state.posts);
+  }
+
   // Estas são as funções que as outras partes do app podem usar
   return {
     getSession, saveSession, clearSession,
     getBusinesses, getActiveBusinessId, setActiveBusiness, setBusinesses,
     getBusiness, getBusinessExtras, saveBusinessExtras, saveBusiness, deleteBusiness, clearBusiness,
-    setPosts, getPosts, getPost, addPost, updatePost, deletePost,
+    setPosts, getPosts, getAllPostsRaw, getPost, addPost, updatePost, deletePost,
     getPostMetrics, savePostMetrics, getTotalMetrics,
     getSettings, saveSettings,
     getPlan, getUsageThisMonth, getRemaining, canGenerate, logUsage, resetUsage, setUsageFromServer,
-    clearAll, isMemoryOnly
+    exportUserData, clearAll, isMemoryOnly
   };
 })();
