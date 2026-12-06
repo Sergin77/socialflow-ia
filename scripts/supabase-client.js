@@ -120,6 +120,7 @@ const SFSupabase = (function () {
       cta: row.cta || "",
       hashtags: row.hashtags || "",
       visual: row.visual || "",
+      metrics: row.metrics && typeof row.metrics === "object" ? row.metrics : null,
       created_at: row.created_at || new Date().toISOString()
     };
   }
@@ -128,14 +129,25 @@ const SFSupabase = (function () {
     cachedBusinessId = id || null;
   }
 
+  function isMissingColumnError(err, col) {
+    const msg = String((err && err.message) || "").toLowerCase();
+    return msg.includes(col) && (msg.includes("column") || msg.includes("schema"));
+  }
+
   async function getMyBusinesses() {
     const sb = getClient();
     const user = await getUser();
     if (!sb || !user) return [];
-    const res = await sb
+    let res = await sb
       .from("businesses")
-      .select("id, name, niche, audience, tone, description")
+      .select("id, name, niche, audience, tone, description, extras")
       .order("created_at", { ascending: true });
+    if (res.error && isMissingColumnError(res.error, "extras")) {
+      res = await sb
+        .from("businesses")
+        .select("id, name, niche, audience, tone, description")
+        .order("created_at", { ascending: true });
+    }
     if (res.error) throw new Error(translateError(res.error));
     const list = res.data || [];
     if (list.length && !list.some(function (b) { return b.id === cachedBusinessId; })) {
@@ -162,17 +174,31 @@ const SFSupabase = (function () {
       tone: data.tone,
       description: data.description || ""
     };
+    if (data.extras !== undefined) payload.extras = data.extras;
 
-    if (id && !String(id).startsWith("id-")) {
-      const res = await sb.from("businesses").update(payload).eq("id", id).select().single();
-      if (res.error) throw new Error(translateError(res.error));
-      cachedBusinessId = res.data.id;
-      return res.data;
-    } else {
-      const res = await sb.from("businesses").insert(payload).select().single();
-      if (res.error) throw new Error(translateError(res.error));
-      cachedBusinessId = res.data.id;
-      return res.data;
+    async function runSave(body) {
+      if (id && !String(id).startsWith("id-")) {
+        return sb.from("businesses").update(body).eq("id", id).select().single();
+      }
+      return sb.from("businesses").insert(body).select().single();
+    }
+
+    let res = await runSave(payload);
+    if (res.error && payload.extras !== undefined && isMissingColumnError(res.error, "extras")) {
+      delete payload.extras;
+      res = await runSave(payload);
+    }
+    if (res.error) throw new Error(translateError(res.error));
+    cachedBusinessId = res.data.id;
+    return res.data;
+  }
+
+  async function saveBusinessExtras(id, extras) {
+    const sb = getClient();
+    if (!sb || !cachedUser || !id || String(id).startsWith("id-")) return;
+    const res = await sb.from("businesses").update({ extras: extras }).eq("id", id);
+    if (res.error && !isMissingColumnError(res.error, "extras")) {
+      console.warn("Erro ao sincronizar extras da empresa:", res.error.message);
     }
   }
 
@@ -188,10 +214,16 @@ const SFSupabase = (function () {
     const sb = getClient();
     const user = await getUser();
     if (!sb || !user) return [];
-    const res = await sb
+    let res = await sb
       .from("content_posts")
-      .select("id, business_id, title, content_type, platform, caption, cta, hashtags, visual, status, scheduled_for, created_at")
+      .select("id, business_id, title, content_type, platform, caption, cta, hashtags, visual, status, scheduled_for, metrics, created_at")
       .order("created_at", { ascending: false });
+    if (res.error && isMissingColumnError(res.error, "metrics")) {
+      res = await sb
+        .from("content_posts")
+        .select("id, business_id, title, content_type, platform, caption, cta, hashtags, visual, status, scheduled_for, created_at")
+        .order("created_at", { ascending: false });
+    }
     if (res.error) throw new Error(translateError(res.error));
     return (res.data || []).map(normalizePost);
   }
@@ -217,7 +249,12 @@ const SFSupabase = (function () {
       status: data.status || "rascunho",
       scheduled_for: data.scheduled_for ? data.scheduled_for + "T12:00:00Z" : null
     };
-    const res = await sb.from("content_posts").insert(payload).select().single();
+    if (data.metrics !== undefined) payload.metrics = data.metrics;
+    let res = await sb.from("content_posts").insert(payload).select().single();
+    if (res.error && payload.metrics !== undefined && isMissingColumnError(res.error, "metrics")) {
+      delete payload.metrics;
+      res = await sb.from("content_posts").insert(payload).select().single();
+    }
     if (res.error) throw new Error(translateError(res.error));
     return normalizePost(res.data);
   }
@@ -226,15 +263,28 @@ const SFSupabase = (function () {
     const sb = getClient();
     if (!sb || !cachedUser) return null;
     const payload = {};
-    ["title", "content_type", "platform", "caption", "cta", "hashtags", "visual", "status"].forEach(function (k) {
+    ["title", "content_type", "platform", "caption", "cta", "hashtags", "visual", "status", "metrics"].forEach(function (k) {
       if (changes[k] !== undefined) payload[k] = changes[k];
     });
     if (changes.scheduled_for !== undefined) {
       payload.scheduled_for = changes.scheduled_for ? changes.scheduled_for + "T12:00:00Z" : null;
     }
-    const res = await sb.from("content_posts").update(payload).eq("id", id).select().single();
+    let res = await sb.from("content_posts").update(payload).eq("id", id).select().single();
+    if (res.error && payload.metrics !== undefined && isMissingColumnError(res.error, "metrics")) {
+      delete payload.metrics;
+      res = await sb.from("content_posts").update(payload).eq("id", id).select().single();
+    }
     if (res.error) throw new Error(translateError(res.error));
     return normalizePost(res.data);
+  }
+
+  async function savePostMetrics(id, metrics) {
+    const sb = getClient();
+    if (!sb || !cachedUser || !id || String(id).startsWith("id-")) return;
+    const res = await sb.from("content_posts").update({ metrics: metrics }).eq("id", id);
+    if (res.error && !isMissingColumnError(res.error, "metrics")) {
+      console.warn("Erro ao sincronizar métricas do post:", res.error.message);
+    }
   }
 
   async function deletePost(id) {
@@ -316,8 +366,8 @@ const SFSupabase = (function () {
 
   return {
     isEnabled, isLoggedIn, signIn, signUp, signOut, resetPassword, updatePassword, getUser,
-    getMyBusiness, getMyBusinesses, saveMyBusiness, deleteMyBusiness, setActiveBusinessId,
-    getPosts, createPost, updatePost, deletePost,
+    getMyBusiness, getMyBusinesses, saveMyBusiness, saveBusinessExtras, deleteMyBusiness, setActiveBusinessId,
+    getPosts, createPost, updatePost, savePostMetrics, deletePost,
     generateWithAI, getUsageStatus, deleteAllMyData
   };
 })();
