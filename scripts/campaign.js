@@ -84,6 +84,7 @@
           (d.visual ? '<p class="small muted"><strong>Visual:</strong> ' + A.escapeHtml(d.visual) + "</p>" : "") +
           '<div class="item-actions">' +
             '<button type="button" class="btn btn-secondary btn-sm btn-copy-inline" data-copy-piece="' + p.key + '">Copiar peça</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-edit-piece="' + p.key + '">Editar / Salvar</button>' +
           "</div>" +
         "</article>"
       );
@@ -186,6 +187,23 @@
   if (A.$("#campaign-schedule-all")) A.$("#campaign-schedule-all").addEventListener("click", scheduleAllPieces);
   if (A.$("#campaign-output")) {
     A.$("#campaign-output").addEventListener("click", function (e) {
+      const editBtn = e.target.closest("[data-edit-piece]");
+      if (editBtn && lastCampaign) {
+        const key = editBtn.dataset.editPiece;
+        const d = lastCampaign[key];
+        if (!d) return;
+        A.openPostModal({
+          title: d.title || "Peça da campanha",
+          content_type: key === "reels" ? "reels" : "legenda",
+          platform: SFStore.getSettings().defaultPlatform || "Instagram",
+          status: "rascunho",
+          caption: d.caption || "",
+          cta: d.cta || "",
+          hashtags: d.hashtags || "",
+          visual: d.visual || ""
+        });
+        return;
+      }
       const btn = e.target.closest("[data-copy-piece]");
       if (!btn || !lastCampaign) return;
       const d = lastCampaign[btn.dataset.copyPiece];
