@@ -152,6 +152,9 @@
     animateNumber(A.$("#dash-opp-clicks"), totals.clicks);
     animateNumber(A.$("#dash-opp-orders"), totals.orders);
 
+    const nicheId = business ? business.niche : "barbearia";
+    const niche = DEMO_CONTENT.niches.find(function (n) { return n.id === nicheId; }) || DEMO_CONTENT.niches[0];
+
     // Recomendação do dia (Etapa 02)
     const recBox = A.$("#dash-daily-rec");
     if (recBox) {
@@ -201,9 +204,6 @@
       (name ? "Olá, " + name + "! " : "") + "Resumo do seu marketing nesta semana.";
 
     // Ideias rápidas para hoje (1 clique preenche o gerador)
-    const nicheId = business ? business.niche : "barbearia";
-    const niche = DEMO_CONTENT.niches.find(function (n) { return n.id === nicheId; }) || DEMO_CONTENT.niches[0];
-
     const quickBox = A.$("#quick-ideas-list");
     if (quickBox) {
       const ideas = [
