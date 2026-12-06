@@ -22,6 +22,7 @@ const SFStore = (function () {
       businesses: [],
       activeBusinessId: null,
       bizExtras: {},
+      dailyMissions: {},
       posts: [],
       postMetrics: {},
       usage: [],
@@ -54,6 +55,7 @@ const SFStore = (function () {
         businesses: businesses,
         activeBusinessId: activeId,
         bizExtras: saved.bizExtras && typeof saved.bizExtras === "object" ? saved.bizExtras : {},
+        dailyMissions: saved.dailyMissions && typeof saved.dailyMissions === "object" ? saved.dailyMissions : {},
         posts: Array.isArray(saved.posts) ? saved.posts : [],
         postMetrics: saved.postMetrics && typeof saved.postMetrics === "object" ? saved.postMetrics : {},
         usage: Array.isArray(saved.usage) ? saved.usage : [],
@@ -400,6 +402,20 @@ const SFStore = (function () {
     return memoryOnly;
   }
 
+  /* ---------- Missões diárias (02 — por empresa e data local) ---------- */
+  function getMissionsState(bizId, dateKey) {
+    const key = (bizId || "default") + "_" + dateKey;
+    const saved = state.dailyMissions && state.dailyMissions[key];
+    return saved ? clone(saved) : null;
+  }
+
+  function saveMissionsState(bizId, dateKey, list) {
+    if (!state.dailyMissions) state.dailyMissions = {};
+    const key = (bizId || "default") + "_" + dateKey;
+    state.dailyMissions[key] = clone(list);
+    persist();
+  }
+
   /* ---------- Métricas de oportunidades (P2) ---------- */
   function getPostMetrics(postId) {
     const m = (state.postMetrics && state.postMetrics[postId]) || {};
@@ -463,6 +479,7 @@ const SFStore = (function () {
     getBusiness, getBusinessExtras, saveBusinessExtras, saveBusiness, deleteBusiness, clearBusiness,
     setPosts, getPosts, getAllPostsRaw, getPost, addPost, updatePost, deletePost,
     getPostMetrics, savePostMetrics, getTotalMetrics,
+    getMissionsState, saveMissionsState,
     getSettings, saveSettings,
     getPlan, getUsageThisMonth, getRemaining, canGenerate, logUsage, resetUsage, setUsageFromServer,
     exportUserData, clearAll, isMemoryOnly
