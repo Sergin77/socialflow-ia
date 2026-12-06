@@ -133,6 +133,24 @@
         </div>
       </div>
 
+      <!-- Recomendação do dia + Aguardando sua revisão (Etapa 02) -->
+      <div class="dash-split">
+        <div class="card spot-card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <h2>Recomendação do dia</h2>
+            <span class="tag tag-blue">Ação prática</span>
+          </div>
+          <div id="dash-daily-rec"></div>
+        </div>
+        <div class="card spot-card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <h2>Aguardando sua revisão</h2>
+            <span class="tag" id="dash-review-count">0 pendentes</span>
+          </div>
+          <div id="dash-review-list"></div>
+        </div>
+      </div>
+
       <!-- Meta realista da semana + Medição de oportunidades (P1 + P2) -->
       <div class="card spot-card" id="dash-consistency-card">
         <div class="card-header">
@@ -243,6 +261,32 @@
             <span class="field-hint">A IA usa cidade, horário e contato reais para evitar inventar informações.</span>
           </div>
 
+          <div class="field">
+            <label for="biz-differentials">Diferenciais da empresa (opcional)</label>
+            <input id="biz-differentials" maxlength="200" placeholder="Ex.: Ingredientes artesanais, hora marcada, estacionamento">
+          </div>
+
+          <div class="field">
+            <label for="biz-goal">Meta principal de divulgação (opcional)</label>
+            <input id="biz-goal" maxlength="120" placeholder="Ex.: Encher agenda de terça a quinta, receber encomendas">
+          </div>
+
+          <div class="field">
+            <label for="biz-socials">@Perfil / Redes sociais (opcional)</label>
+            <input id="biz-socials" maxlength="100" placeholder="Ex.: @suabarbearia">
+          </div>
+
+          <div class="field">
+            <label for="biz-capacity">Meta semanal de posts (capacidade real)</label>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <input type="number" id="biz-capacity" min="1" max="14" value="3" style="max-width: 110px;">
+              <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:0.82rem;color:var(--texto-2);">
+                Cor da marca:
+                <input type="color" id="biz-brand-color" value="#715CF5" style="width:32px;height:28px;padding:2px;cursor:pointer;">
+              </label>
+            </div>
+          </div>
+
           <div class="field field-full">
             <label for="biz-description">Descrição do negócio</label>
             <textarea id="biz-description" name="description" maxlength="400"
@@ -285,13 +329,19 @@
         <strong>Não são gerados por inteligência artificial.</strong> Revise sempre antes de publicar.
       </div>
 
+      <div id="cap-context-banner" style="margin-bottom: 14px;"></div>
+
       <form class="card" id="caption-form" novalidate>
+        <div class="tabs" id="cap-mode-tabs" style="margin-bottom: 16px;" role="tablist" aria-label="Modo do gerador">
+          <button type="button" class="tab active" data-cap-mode="advanced">Modo Completo</button>
+          <button type="button" class="tab" data-cap-mode="simple">Modo Simples (rápido)</button>
+        </div>
         <div id="cap-catalog-wrap" class="catalog-quick-wrap hidden">
           <p class="small muted" style="margin: 0 0 8px;"><strong>Usar item do seu catálogo (1 clique):</strong></p>
           <div class="biz-switcher" id="cap-catalog-pills" style="margin-bottom: 14px;"></div>
         </div>
         <div class="form-grid">
-          <div class="field">
+          <div class="field cap-adv-field">
             <label for="cap-niche">Segmento <span class="required">*</span></label>
             <select id="cap-niche" name="niche"><option value="">Selecione…</option></select>
             <span class="field-error" data-error-for="cap-niche"></span>
@@ -303,32 +353,42 @@
             <span class="field-error" data-error-for="cap-product"></span>
           </div>
 
-          <div class="field">
+          <div class="field cap-adv-field">
             <label for="cap-goal">Objetivo <span class="required">*</span></label>
             <select id="cap-goal" name="goal"><option value="">Selecione…</option></select>
             <span class="field-error" data-error-for="cap-goal"></span>
           </div>
 
-          <div class="field">
+          <div class="field cap-adv-field">
             <label for="cap-platform">Rede social <span class="required">*</span></label>
             <select id="cap-platform" name="platform"><option value="">Selecione…</option></select>
             <span class="field-hint" id="cap-platform-tip"></span>
             <span class="field-error" data-error-for="cap-platform"></span>
           </div>
 
-          <div class="field">
+          <div class="field cap-adv-field">
             <label for="cap-tone">Tom <span class="required">*</span></label>
             <select id="cap-tone" name="tone"><option value="">Selecione…</option></select>
             <span class="field-error" data-error-for="cap-tone"></span>
           </div>
 
-          <div class="field">
+          <div class="field cap-adv-field">
             <label for="cap-format">Formato <span class="required">*</span></label>
             <select id="cap-format" name="format"><option value="">Selecione…</option></select>
             <span class="field-error" data-error-for="cap-format"></span>
           </div>
 
-          <div class="field">
+          <div class="field cap-adv-field">
+            <label for="cap-funnel">Etapa do funil (opcional)</label>
+            <select id="cap-funnel" name="funnel">
+              <option value="">Automático</option>
+              <option value="descoberta">Descoberta (atrair quem ainda não conhece)</option>
+              <option value="consideracao">Consideração (gerar confiança e tirar dúvidas)</option>
+              <option value="decisao">Decisão (convidar para orçamento/encomenda)</option>
+            </select>
+          </div>
+
+          <div class="field cap-adv-field">
             <label for="cap-length">Tamanho da legenda</label>
             <select id="cap-length" name="length">
               <option value="curta">Curta (direta ao ponto)</option>
@@ -380,6 +440,8 @@
           <button type="button" class="btn btn-ghost" id="caption-sales">🎯 Mais vendedora</button>
           <button type="button" class="btn btn-ghost" id="caption-tip">💡 Modo Dica</button>
           <button type="button" class="btn btn-ghost" id="caption-behind">🎬 Bastidores</button>
+          <button type="button" class="btn btn-ghost" id="caption-to-stories">📱 Virar Stories</button>
+          <button type="button" class="btn btn-ghost" id="caption-to-reels">🎞️ Virar Reels</button>
         </div>
       </div>
     </section>
@@ -443,6 +505,8 @@
         ⚠️ <strong>Modo demonstração:</strong> ideias montadas a partir de modelos prontos, não geradas por IA.
       </div>
 
+      <div id="reel-context-banner" style="margin-bottom: 14px;"></div>
+
       <form class="card" id="reels-form" novalidate>
         <div class="form-grid">
           <div class="field">
@@ -455,10 +519,20 @@
             <select id="reel-goal" name="goal"><option value="">Selecione…</option></select>
             <span class="field-error" data-error-for="reel-goal"></span>
           </div>
-          <div class="field field-full">
+          <div class="field">
             <label for="reel-product">Produto ou serviço em destaque <span class="required">*</span></label>
             <input id="reel-product" name="product" maxlength="60" placeholder="Ex.: hidratação capilar">
             <span class="field-error" data-error-for="reel-product"></span>
+          </div>
+          <div class="field">
+            <label for="reel-style">Estilo de gravação</label>
+            <select id="reel-style" name="style">
+              <option value="variado">Variado (equilibrar formatos)</option>
+              <option value="sem-rosto">Só produto / mãos (sem aparecer na câmera)</option>
+              <option value="com-rosto">Com pessoa falando na câmera</option>
+              <option value="bastidores">Bastidores da equipe no dia a dia</option>
+              <option value="narracao">Narração / voz em off com cortes rápidos</option>
+            </select>
           </div>
           <div class="field field-full">
             <label for="reel-notes">O que você quer pedir para a IA? (opcional)</label>
@@ -500,8 +574,17 @@
               <input type="hidden" id="card-format" value="feed">
               <div class="tabs" id="card-format-tabs" style="margin-bottom: 0;">
                 <button type="button" class="tab active" data-format="feed">Feed (1:1)</button>
+                <button type="button" class="tab" data-format="portrait">Retrato (4:5)</button>
                 <button type="button" class="tab" data-format="stories">Stories (9:16)</button>
               </div>
+            </div>
+            <div class="field">
+              <label for="card-font">Fonte da arte</label>
+              <select id="card-font">
+                <option value="Inter, Arial, sans-serif">Moderna (Inter Sans)</option>
+                <option value="Georgia, 'Times New Roman', serif">Editorial (Serif elegante)</option>
+                <option value="'Trebuchet MS', Impact, Arial, sans-serif">Impacto (Destaque forte)</option>
+              </select>
             </div>
             <div class="field">
               <label for="card-title">Título principal</label>
@@ -539,11 +622,27 @@
             </div>
             <div class="field">
               <label>Layout da arte</label>
-              <div class="tabs" id="card-layout-tabs" style="margin-bottom: 0;">
+              <div class="tabs" id="card-layout-tabs" style="margin-bottom: 0; flex-wrap: wrap;">
                 <button type="button" class="tab active" data-layout="normal">Card com Logo</button>
+                <button type="button" class="tab" data-layout="product">Ficha de Produto</button>
                 <button type="button" class="tab" data-layout="before-after">Antes e Depois</button>
+                <button type="button" class="tab" data-layout="carousel">Carrossel (3 slides)</button>
               </div>
               <input type="hidden" id="card-layout" value="normal">
+            </div>
+            <div id="card-product-badge-field" class="field hidden">
+              <label for="card-badge">Etiqueta de preço ou prazo (Ficha de Produto)</label>
+              <input id="card-badge" maxlength="32" placeholder="Ex.: Encomenda 24h · R$ 95">
+            </div>
+            <div id="card-carousel-fields" class="hidden" style="display: grid; gap: 10px;">
+              <div class="tabs" id="card-slide-tabs" style="margin-bottom: 0;">
+                <button type="button" class="tab active" data-slide="0">Slide 1 (Capa)</button>
+                <button type="button" class="tab" data-slide="1">Slide 2 (Conteúdo)</button>
+                <button type="button" class="tab" data-slide="2">Slide 3 (CTA)</button>
+              </div>
+              <input id="card-slide-2" maxlength="110" placeholder="Texto do Slide 2 (ex.: Dica ou diferencial principal)">
+              <input id="card-slide-3" maxlength="110" placeholder="Texto do Slide 3 (ex.: Chame no WhatsApp da bio)">
+              <button type="button" class="btn btn-secondary btn-sm" id="card-download-all">⬇️ Baixar os 3 slides (.png)</button>
             </div>
             <div class="field">
               <label for="card-logo">Logo da sua marca (opcional · salva no aparelho)</label>
@@ -871,6 +970,7 @@
 <script src="scripts/supabase-config.js"></script>
 <script src="scripts/supabase-client.js"></script>
 <script src="scripts/app.js"></script>
+<script src="scripts/context.js"></script>
 <script src="scripts/dashboard.js"></script>
 <script src="scripts/generator.js"></script>
 <script src="scripts/campaign.js"></script>
