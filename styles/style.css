@@ -2737,3 +2737,28 @@ html[data-theme="light"] .mode-badge.is-demo { color: #B45309; }
   .channel-checks { grid-template-columns: repeat(2, 1fr); }
   .eval-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Etapas da Equipe de Agentes IA (Etapa C) */
+.agent-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.agent-step {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--borda-sutil);
+  background: var(--bg-deep);
+  font-size: 0.8rem;
+}
+.agent-step strong { display: block; margin-bottom: 4px; }
+.agent-step span { font-size: 0.75rem; color: var(--texto-2); }
+.agent-step.is-running { border-color: var(--azul); }
+.agent-step.is-running span { color: var(--azul); font-weight: 600; }
+.agent-step.is-done { border-color: rgba(52, 211, 153, 0.45); }
+.agent-step.is-done span { color: var(--sucesso); font-weight: 600; }
+.agent-step.is-error { border-color: rgba(248, 113, 113, 0.55); }
+.agent-step.is-error span { color: var(--erro); font-weight: 600; }
+@media (max-width: 900px) {
+  .agent-steps { grid-template-columns: repeat(2, 1fr); }
+}
