@@ -28,6 +28,9 @@
       <li><button class="nav-item" data-view="estrategista"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>Estrategista IA</button></li>
       <li><button class="nav-item" data-view="consultor"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>Consultor IA</button></li>
       <li><button class="nav-item" data-view="diagnostico"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>Diagnóstico e Radar</button></li>
+      <li><button class="nav-item" data-view="equipe"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe de Agentes IA</button></li>
+      <li><button class="nav-item" data-view="local"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>Marketing Local</button></li>
+      <li><button class="nav-item" data-view="simulador"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></span>Simulador de Público</button></li>
       <li class="nav-section-label">Criação</li>
       <li><button class="nav-item" data-view="dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>Dashboard</button></li>
       <li><button class="nav-item" data-view="legendas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg></span>Gerar legenda</button></li>
@@ -488,6 +491,124 @@
           Quando houver pesquisa real na web, exibimos a fonte e a data de consulta. Nunca inventamos tendências falsas.
         </p>
         <div id="radar-output" class="quick-ideas"></div>
+      </div>
+    </section>
+
+    <!-- ========== TELA: EQUIPE DE AGENTES DE IA (01) ========== -->
+    <section class="view" id="view-equipe" data-title="Equipe de Agentes de IA">
+      <p class="view-intro">Informe seu objetivo e a equipe executa em etapas visíveis (Estrategista → Textos &amp; Reels → Revisor → Rascunho no Calendário). Nada é publicado sem sua aprovação.</p>
+      <div id="team-context-banner" style="margin-bottom: 14px;"></div>
+
+      <form class="card" id="team-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="team-product">Produto ou serviço <span class="required">*</span></label>
+            <input id="team-product" maxlength="80" placeholder="Ex.: Encomendas de bolos para o fim de semana">
+            <span class="field-error" data-error-for="team-product"></span>
+          </div>
+          <div class="field">
+            <label for="team-horizon">Prazo / período</label>
+            <select id="team-horizon">
+              <option value="7">Esta semana (7 dias)</option>
+              <option value="15">Próximos 15 dias</option>
+              <option value="30">Mês inteiro (30 dias)</option>
+            </select>
+          </div>
+          <div class="field field-full">
+            <label for="team-goal">Objetivo da missão <span class="required">*</span></label>
+            <textarea id="team-goal" rows="2" maxlength="320" placeholder="Ex.: Quero aumentar minhas encomendas de bolos neste fim de semana com retirada até sábado 17h."></textarea>
+            <span class="field-error" data-error-for="team-goal"></span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="team-run-btn">Executar equipe de agentes</button>
+          <button type="button" class="btn btn-danger btn-sm hidden" id="team-cancel-btn">Cancelar execução</button>
+        </div>
+      </form>
+
+      <div class="card hidden" id="team-progress-card">
+        <div class="card-header">
+          <h2>Andamento dos agentes</h2>
+          <span class="tag tag-blue" id="team-status-tag">Aguardando</span>
+        </div>
+        <div class="agent-steps" id="team-steps-bar"></div>
+        <div id="team-output" style="margin-top: 16px;"></div>
+      </div>
+    </section>
+
+    <!-- ========== TELA: INTELIGÊNCIA DE MARKETING LOCAL (06) ========== -->
+    <section class="view" id="view-local" data-title="Marketing Local">
+      <p class="view-intro">Oportunidades pensadas para a cidade/região cadastrada em Minha empresa — sem exigir localização por GPS e sempre citando fonte e data quando houver busca real.</p>
+      <div id="local-context-banner" style="margin-bottom: 14px;"></div>
+
+      <form class="card" id="local-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="local-city">Cidade / Bairro / Região <span class="required">*</span></label>
+            <input id="local-city" maxlength="80" placeholder="Ex.: Batel · Curitiba/PR">
+            <span class="field-error" data-error-for="local-city"></span>
+          </div>
+          <div class="field">
+            <label for="local-focus">Foco desejado (opcional)</label>
+            <input id="local-focus" maxlength="100" placeholder="Ex.: fim de semana, feriado, público do bairro">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Buscar oportunidades locais</button>
+        </div>
+      </form>
+
+      <div class="card hidden" id="local-result">
+        <div class="card-header">
+          <h2>Oportunidades para sua região</h2>
+          <span class="tag tag-blue" id="local-tag">Marketing local</span>
+        </div>
+        <div class="quick-ideas" id="local-output"></div>
+      </div>
+    </section>
+
+    <!-- ========== TELA: SIMULADOR DE PÚBLICO-ALVO (07) ========== -->
+    <section class="view" id="view-simulador" data-title="Simulador de Público-Alvo">
+      <p class="view-intro">Teste uma legenda ou oferta com 3 personas fictícias editáveis derivadas do seu público-alvo para descobrir dúvidas e objeções antes de publicar.</p>
+
+      <div class="notice notice-warning">
+        <strong>Atenção (Simulação fictícia):</strong> as personas abaixo são hipóteses criadas para ajudar na clareza do seu texto. <strong>Não substituem pesquisa real</strong> nem preveem vendas ou conversão.
+      </div>
+
+      <form class="card" id="sim-form" novalidate>
+        <div class="form-grid">
+          <div class="field field-full">
+            <label for="sim-text">Cole a legenda ou oferta que deseja testar <span class="required">*</span></label>
+            <textarea id="sim-text" rows="3" maxlength="1200" placeholder="Cole aqui seu post ou oferta antes de publicar…"></textarea>
+            <span class="field-error" data-error-for="sim-text"></span>
+          </div>
+          <div class="field">
+            <label for="sim-p1">Persona fictícia 1 (editável)</label>
+            <input id="sim-p1" maxlength="80" value="Cliente com pressa buscando praticidade no bairro">
+          </div>
+          <div class="field">
+            <label for="sim-p2">Persona fictícia 2 (editável)</label>
+            <input id="sim-p2" maxlength="80" value="Primeira compra comparando confiança e clareza">
+          </div>
+          <div class="field field-full">
+            <label for="sim-p3">Persona fictícia 3 (editável)</label>
+            <input id="sim-p3" maxlength="80" value="Cliente recorrente atento a prazos, horários e novidades">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Simular reação das 3 personas</button>
+        </div>
+      </form>
+
+      <div class="card hidden" id="sim-result">
+        <div class="card-header">
+          <h2>Reações simuladas (hipóteses fictícias)</h2>
+          <div class="card-header-actions">
+            <span class="tag">SIMULAÇÃO · NÃO É PESQUISA REAL</span>
+            <button type="button" class="btn btn-secondary btn-sm btn-copy-inline" id="sim-copy-btn">Copiar relatório</button>
+          </div>
+        </div>
+        <div id="sim-output"></div>
       </div>
     </section>
 
@@ -1269,6 +1390,7 @@
 <script src="scripts/campaign.js"></script>
 <script src="scripts/intelligence.js"></script>
 <script src="scripts/expansion-b.js"></script>
+<script src="scripts/expansion-c.js"></script>
 <script src="scripts/calendar.js"></script>
 <script src="scripts/history.js"></script>
 <script src="scripts/cardmaker.js"></script>
