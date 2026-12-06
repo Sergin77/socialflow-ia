@@ -494,6 +494,8 @@ const SFGenerator = (function () {
         ? (searchedWeb ? "✨ IA + Pesquisa na web · revise antes de publicar" : "✨ Gerado por IA · revise antes de publicar")
         : "Simulado · não é IA";
     }
+    const biz = SFStore.getBusiness();
+    const nicheId = (A.$("#reel-niche") && A.$("#reel-niche").value) || (biz && biz.niche) || "";
     const esc = A.escapeHtml;
     A.$("#reels-output").innerHTML = renderSourcesHtml(sources) + reels.map(function (r, i) {
       return (
@@ -512,7 +514,7 @@ const SFGenerator = (function () {
           "</div>" +
         "</article>"
       );
-    }).join("");
+    }).join("") + renderReviewChecklistHtml(nicheId);
     A.$("#reels-result").classList.remove("hidden");
     A.$("#reels-result").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -736,6 +738,6 @@ const SFGenerator = (function () {
   A.onShow("legendas", renderCaptionView);
   A.onShow("reels", renderReelsView);
 
-  // Usado pelo calendário e pelo dashboard
-  return { fill, pick, buildVars, getNiche, ensureCanGenerate, prefillCaption };
+  // Usado pelo calendário, dashboard e campanha
+  return { fill, pick, buildVars, getNiche, ensureCanGenerate, prefillCaption, renderReviewChecklistHtml };
 })();
