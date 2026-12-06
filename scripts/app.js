@@ -216,6 +216,12 @@ const SFApp = (function () {
     const aiLogged = typeof SFSupabase !== "undefined" && SFSupabase.isLoggedIn();
     $("#usage-plan").textContent = plan.label;
     if ($("#usage-mode")) $("#usage-mode").textContent = aiLogged ? "IA ativa" : "simulado";
+    const modeBadge = $("#mode-status-badge");
+    if (modeBadge) {
+      modeBadge.textContent = aiLogged ? "● IA Real ativa" : "● Modo demonstração";
+      modeBadge.classList.toggle("is-real", aiLogged);
+      modeBadge.classList.toggle("is-demo", !aiLogged);
+    }
     $("#usage-text").textContent = Math.min(used, plan.limit) + " de " + plan.limit;
     $("#usage-bar").style.width = Math.min(100, (used / plan.limit) * 100) + "%";
 
@@ -686,6 +692,21 @@ const SFApp = (function () {
       if (e.key === "Escape") { closePostModal(); closeMenu(); }
     });
 
+    // Exportar dados em JSON (LGPD — Etapa 01)
+    if ($("#set-export-json")) {
+      $("#set-export-json").addEventListener("click", function () {
+        const data = SFStore.exportUserData ? SFStore.exportUserData() : {};
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "socialflow-meus-dados.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        toast("Cópia dos seus dados baixada em .json!", "success");
+      });
+    }
+
     // Listas com botões Editar / Copiar / Excluir
     $("#recent-list").addEventListener("click", handleListClick);
     $("#history-list").addEventListener("click", handleListClick);
@@ -717,6 +738,18 @@ const SFApp = (function () {
 
     // Se o Supabase estiver configurado e houver usuário logado, sincroniza empresa e conteúdos do banco
     if (typeof SFSupabase !== "undefined" && SFSupabase.isEnabled()) {
+      // Guarda snapshot dos dados locais (id-...) para oferecer migração com consentimento
+      const localBizSnapshot = SFStore.getBusinesses().filter(function (b) {
+        return String(b.id || "").startsWith("id-");
+      }).map(function (b) {
+        return Object.assign({}, b, SFStore.getBusinessExtras(b.id));
+      });
+      const localPostsSnapshot = (SFStore.getAllPostsRaw ? SFStore.getAllPostsRaw() : SFStore.getPosts()).filter(function (p) {
+        return String(p.id || "").startsWith("id-");
+      }).map(function (p) {
+        return Object.assign({}, p, { metrics: SFStore.getPostMetrics(p.id) });
+      });
+
       loadingRemote = true;
       refresh();
       SFSupabase.getUser().then(async function (user) {
@@ -737,6 +770,70 @@ const SFApp = (function () {
 
           const usageStatus = await SFSupabase.getUsageStatus();
           if (usageStatus) SFStore.setUsageFromServer(usageStatus.plan, usageStatus.used);
+
+          // Oferece migração assistida se houver dados locais ainda não enviados à nuvem
+          const banner = $("#migration-banner");
+          if (banner && (localBizSnapshot.length || localPostsSnapshot.length)) {
+            const summary = $("#migration-summary");
+            if (summary) {
+              summary.textContent =
+                "Encontramos " + localBizSnapshot.length + " empresa(s) e " + localPostsSnapshot.length +
+                " conteúdo(s) salvos apenas neste navegador. Só enviamos para sua conta se você autorizar.";
+            }
+            banner.classList.remove("hidden");
+
+            const acceptBtn = $("#migration-accept");
+            const dismissBtn = $("#migration-dismiss");
+            if (dismissBtn) {
+              dismissBtn.onclick = function () { banner.classList.add("hidden"); };
+            }
+            if (acceptBtn) {
+              acceptBtn.onclick = async function () {
+                acceptBtn.disabled = true;
+                acceptBtn.textContent = "Migrando…";
+                try {
+                  for (let i = 0; i < localBizSnapshot.length; i++) {
+                    const b = localBizSnapshot[i];
+                    const saved = await SFSupabase.saveMyBusiness({
+                      name: b.name,
+                      niche: b.niche,
+                      audience: b.audience,
+                      tone: b.tone,
+                      description: b.description || "",
+                      extras: { city: b.city || "", hours: b.hours || "", contact: b.contact || "", catalog: b.catalog || [] }
+                    }, null);
+                    if (saved && saved.id) SFSupabase.setActiveBusinessId(saved.id);
+                  }
+                  for (let j = 0; j < localPostsSnapshot.length; j++) {
+                    const p = localPostsSnapshot[j];
+                    await SFSupabase.createPost({
+                      title: p.title,
+                      content_type: p.content_type,
+                      platform: p.platform,
+                      status: p.status,
+                      scheduled_for: p.scheduled_for,
+                      caption: p.caption,
+                      cta: p.cta,
+                      hashtags: p.hashtags,
+                      visual: p.visual,
+                      metrics: p.metrics
+                    });
+                  }
+                  const updatedBiz = await SFSupabase.getMyBusinesses();
+                  if (updatedBiz && updatedBiz.length) SFStore.setBusinesses(updatedBiz);
+                  const updatedPosts = await SFSupabase.getPosts();
+                  SFStore.setPosts(updatedPosts);
+                  banner.classList.add("hidden");
+                  toast("Dados migrados com sucesso para sua conta!", "success");
+                  refresh();
+                } catch (migErr) {
+                  toast("Erro na migração: " + migErr.message, "error");
+                  acceptBtn.disabled = false;
+                  acceptBtn.textContent = "Autorizar migração";
+                }
+              };
+            }
+          }
         } catch (err) {
           toast("Aviso: " + err.message, "error");
         }
