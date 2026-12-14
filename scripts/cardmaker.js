@@ -13,6 +13,52 @@ const SFCardMaker = (function () {
   let beforeImage = null;
   let afterImage = null;
   let activeSlide = 0;
+  let compareOriginal = false;
+
+  let carouselSlides = [
+    { text: "Capa forte: resolva uma dúvida real", sticker: "" },
+    { text: "Mostre seu diferencial com clareza", sticker: "" },
+    { text: "Chame no WhatsApp da bio para agendar", sticker: "Link na bio" }
+  ];
+  let storiesSlides = [
+    { label: "Introdução", text: "Novidade saindo hoje por aqui!", sticker: "Enquete: Você já provou?" },
+    { label: "Produto", text: "Detalhe real feito no dia com capricho", sticker: "Caixinha de dúvidas" },
+    { label: "Interação", text: "Qual versão você prefere para sexta?", sticker: "Enquete Sim / Com certeza" },
+    { label: "Oferta", text: "Horários/encomendas abertas esta semana", sticker: "Contagem regressiva" },
+    { label: "CTA", text: "Toque no link abaixo e reserve o seu", sticker: "Adesivo de Link (manual)" }
+  ];
+
+  function getActiveSlides() {
+    const layout = (A.$("#card-layout") && A.$("#card-layout").value) || "normal";
+    return layout === "stories-seq" ? storiesSlides : carouselSlides;
+  }
+
+  function renderSlideTabs() {
+    const tabs = A.$("#card-slide-tabs");
+    if (!tabs) return;
+    const list = getActiveSlides();
+    if (activeSlide >= list.length) activeSlide = list.length - 1;
+    tabs.innerHTML = list.map(function (s, idx) {
+      const name = s.label ? ((idx + 1) + ". " + s.label) : ("Slide " + (idx + 1));
+      return '<button type="button" class="tab' + (idx === activeSlide ? " active" : "") + '" data-slide="' + idx + '">' + A.escapeHtml(name) + "</button>";
+    }).join("");
+    const cur = list[activeSlide] || { text: "", sticker: "" };
+    if (A.$("#card-slide-text")) A.$("#card-slide-text").value = cur.text || "";
+    if (A.$("#card-slide-sticker")) A.$("#card-slide-sticker").value = cur.sticker || "";
+  }
+
+  function getPhotoFilter() {
+    if (compareOriginal) return "none";
+    const b = (A.$("#photo-bright") && A.$("#photo-bright").value) || 100;
+    const c = (A.$("#photo-contrast") && A.$("#photo-contrast").value) || 100;
+    const s = (A.$("#photo-sat") && A.$("#photo-sat").value) || 100;
+    return "brightness(" + b + "%) contrast(" + c + "%) saturate(" + s + "%)";
+  }
+
+  function getPhotoZoom() {
+    if (compareOriginal) return 1;
+    return ((A.$("#photo-zoom") && Number(A.$("#photo-zoom").value)) || 100) / 100;
+  }
 
   function wrapLines(ctx, text, maxWidth) {
     const words = String(text || "").trim().split(/\s+/).filter(Boolean);
@@ -31,12 +77,14 @@ const SFCardMaker = (function () {
     return lines;
   }
 
-  function drawCover(ctx, img, x, y, w, h) {
+  function drawCover(ctx, img, x, y, w, h, useAdjust) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(x, y, w, h);
     ctx.clip();
-    const scale = Math.max(w / img.width, h / img.height);
+    if (useAdjust) ctx.filter = getPhotoFilter();
+    const zoom = useAdjust ? getPhotoZoom() : 1;
+    const scale = Math.max(w / img.width, h / img.height) * zoom;
     const dw = img.width * scale;
     const dh = img.height * scale;
     ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
@@ -150,7 +198,7 @@ const SFCardMaker = (function () {
     ctx.fillRect(0, 0, W, H);
     const photoH = Math.round(H * 0.62);
     if (uploadedImage) {
-      drawCover(ctx, uploadedImage, 0, 0, W, photoH);
+      drawCover(ctx, uploadedImage, 0, 0, W, photoH, true);
     } else {
       const g = ctx.createLinearGradient(0, 0, W, photoH);
       g.addColorStop(0, accent);
@@ -239,16 +287,14 @@ const SFCardMaker = (function () {
     let title = rawTitle;
     let subtitle = rawSub;
     const slideIdx = typeof overrideSlide === "number" ? overrideSlide : activeSlide;
-    if (layout === "carousel") {
-      if (slideIdx === 1) {
-        title = (A.$("#card-slide-2") && A.$("#card-slide-2").value.trim()) || "Mostre seu diferencial com clareza";
-        subtitle = "Slide 2 de 3 · Arraste para o lado →";
-      } else if (slideIdx === 2) {
-        title = (A.$("#card-slide-3") && A.$("#card-slide-3").value.trim()) || rawSub;
-        subtitle = "Slide 3 de 3 · " + (biz && biz.contact ? biz.contact : "Chame no link da bio");
-      } else {
-        subtitle = "Slide 1 de 3 · Arraste para o lado →";
-      }
+    if (layout === "carousel" || layout === "stories-seq") {
+      const list = layout === "stories-seq" ? storiesSlides : carouselSlides;
+      const item = list[slideIdx] || list[0];
+      title = (item && item.text) || rawTitle;
+      const stepLabel = (layout === "stories-seq" ? "Story " : "Slide ") + (slideIdx + 1) + " de " + list.length;
+      subtitle = item && item.sticker
+        ? stepLabel + " · Sticker sugerido: " + item.sticker
+        : stepLabel + (slideIdx < list.length - 1 ? " · Arraste →" : " · " + (biz && biz.contact ? biz.contact : "Link na bio"));
     }
 
     if (layout === "before-after") {
@@ -263,7 +309,7 @@ const SFCardMaker = (function () {
 
     // 1. Fundo (gradiente ou foto enviada)
     if (uploadedImage) {
-      drawCover(ctx, uploadedImage, 0, 0, W, H);
+      drawCover(ctx, uploadedImage, 0, 0, W, H, true);
       const overlay = ctx.createLinearGradient(0, 0, 0, H);
       overlay.addColorStop(0, "rgba(16, 23, 42, 0.55)");
       overlay.addColorStop(1, "rgba(16, 23, 42, 0.88)");
@@ -425,11 +471,18 @@ const SFCardMaker = (function () {
       });
       const isBA = mode === "before-after";
       const isProd = mode === "product";
-      const isCar = mode === "carousel";
+      const isCar = mode === "carousel" || mode === "stories-seq";
+      if (mode === "stories-seq" && A.$("#card-format")) {
+        A.$("#card-format").value = "stories";
+        A.$all("#card-format-tabs .tab").forEach(function (el) {
+          el.classList.toggle("active", el.dataset.format === "stories");
+        });
+      }
       if (A.$("#card-ba-fields")) A.$("#card-ba-fields").classList.toggle("hidden", !isBA);
       if (A.$("#card-single-photo-field")) A.$("#card-single-photo-field").classList.toggle("hidden", isBA);
       if (A.$("#card-product-badge-field")) A.$("#card-product-badge-field").classList.toggle("hidden", !isProd);
       if (A.$("#card-carousel-fields")) A.$("#card-carousel-fields").classList.toggle("hidden", !isCar);
+      if (isCar) { activeSlide = 0; renderSlideTabs(); }
       drawCard();
     });
   }
@@ -439,9 +492,63 @@ const SFCardMaker = (function () {
       const btn = event.target.closest("[data-slide]");
       if (!btn) return;
       activeSlide = Number(btn.dataset.slide) || 0;
-      A.$all("#card-slide-tabs .tab").forEach(function (el) {
-        el.classList.toggle("active", el === btn);
-      });
+      renderSlideTabs();
+      drawCard();
+    });
+  }
+  if (A.$("#card-slide-text")) {
+    A.$("#card-slide-text").addEventListener("input", function (e) {
+      const list = getActiveSlides();
+      if (list[activeSlide]) { list[activeSlide].text = e.target.value; drawCard(); }
+    });
+  }
+  if (A.$("#card-slide-sticker")) {
+    A.$("#card-slide-sticker").addEventListener("input", function (e) {
+      const list = getActiveSlides();
+      if (list[activeSlide]) { list[activeSlide].sticker = e.target.value; drawCard(); }
+    });
+  }
+  if (A.$("#slide-add-btn")) {
+    A.$("#slide-add-btn").addEventListener("click", function () {
+      const list = getActiveSlides();
+      if (list.length >= 6) { A.toast("Máximo de 6 slides nesta sequência.", "error"); return; }
+      list.push({ text: "Novo slide " + (list.length + 1), sticker: "" });
+      activeSlide = list.length - 1;
+      renderSlideTabs();
+      drawCard();
+    });
+  }
+  if (A.$("#slide-up-btn")) {
+    A.$("#slide-up-btn").addEventListener("click", function () {
+      const list = getActiveSlides();
+      if (activeSlide <= 0) return;
+      const tmp = list[activeSlide - 1];
+      list[activeSlide - 1] = list[activeSlide];
+      list[activeSlide] = tmp;
+      activeSlide--;
+      renderSlideTabs();
+      drawCard();
+    });
+  }
+  if (A.$("#slide-down-btn")) {
+    A.$("#slide-down-btn").addEventListener("click", function () {
+      const list = getActiveSlides();
+      if (activeSlide >= list.length - 1) return;
+      const tmp = list[activeSlide + 1];
+      list[activeSlide + 1] = list[activeSlide];
+      list[activeSlide] = tmp;
+      activeSlide++;
+      renderSlideTabs();
+      drawCard();
+    });
+  }
+  if (A.$("#slide-del-btn")) {
+    A.$("#slide-del-btn").addEventListener("click", function () {
+      const list = getActiveSlides();
+      if (list.length <= 2) { A.toast("Mantenha pelo menos 2 slides.", "error"); return; }
+      list.splice(activeSlide, 1);
+      activeSlide = Math.max(0, activeSlide - 1);
+      renderSlideTabs();
       drawCard();
     });
   }
@@ -450,15 +557,40 @@ const SFCardMaker = (function () {
     A.$("#card-download-all").addEventListener("click", function () {
       const canvas = A.$("#card-canvas");
       if (!canvas) return;
-      for (let i = 0; i < 3; i++) {
+      const list = getActiveSlides();
+      const prefix = ((A.$("#card-layout") && A.$("#card-layout").value) === "stories-seq") ? "socialflow-story-" : "socialflow-slide-";
+      for (let i = 0; i < list.length; i++) {
         drawCard(i);
         const link = document.createElement("a");
-        link.download = "socialflow-carrossel-slide-" + (i + 1) + ".png";
+        link.download = prefix + (i + 1) + ".png";
         link.href = canvas.toDataURL("image/png");
         link.click();
       }
       drawCard(activeSlide);
-      A.toast("Os 3 slides do carrossel foram baixados em PNG!", "success");
+      A.toast("Todos os " + list.length + " slides foram baixados em ordem (.png)!", "success");
+    });
+  }
+
+  // Controles de fotografia local (09)
+  ["#photo-bright", "#photo-contrast", "#photo-sat", "#photo-zoom"].forEach(function (sel) {
+    const el = A.$(sel);
+    if (el) el.addEventListener("input", function () { compareOriginal = false; drawCard(); });
+  });
+  if (A.$("#photo-compare-btn")) {
+    A.$("#photo-compare-btn").addEventListener("click", function () {
+      compareOriginal = !compareOriginal;
+      A.$("#photo-compare-btn").textContent = compareOriginal ? "Ver ajustada" : "Ver original";
+      drawCard();
+    });
+  }
+  if (A.$("#photo-reset-btn")) {
+    A.$("#photo-reset-btn").addEventListener("click", function () {
+      compareOriginal = false;
+      ["#photo-bright", "#photo-contrast", "#photo-sat", "#photo-zoom"].forEach(function (sel) {
+        if (A.$(sel)) A.$(sel).value = 100;
+      });
+      if (A.$("#photo-compare-btn")) A.$("#photo-compare-btn").textContent = "Ver original";
+      drawCard();
     });
   }
 
@@ -488,7 +620,11 @@ const SFCardMaker = (function () {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       if (A.$("#card-photo-name")) A.$("#card-photo-name").textContent = file.name;
-      readImageFile(file, function (img) { uploadedImage = img; drawCard(); });
+      readImageFile(file, function (img) {
+        uploadedImage = img;
+        if (A.$("#card-photo-adjust")) A.$("#card-photo-adjust").classList.remove("hidden");
+        drawCard();
+      });
     });
   }
   if (A.$("#card-logo")) {
@@ -545,8 +681,20 @@ const SFCardMaker = (function () {
   }
   if (A.$("#card-download")) A.$("#card-download").addEventListener("click", downloadCard);
 
+  function setPhotoFromDataUrl(dataUrl, label) {
+    if (!dataUrl) return;
+    const img = new Image();
+    img.onload = function () {
+      uploadedImage = img;
+      if (A.$("#card-photo-name")) A.$("#card-photo-name").textContent = label || "Foto da biblioteca";
+      if (A.$("#card-photo-adjust")) A.$("#card-photo-adjust").classList.remove("hidden");
+      drawCard();
+    };
+    img.src = dataUrl;
+  }
+
   loadSavedLogo();
   A.onShow("card", renderCardView);
 
-  return { prefill, drawCard };
+  return { prefill, drawCard, setPhotoFromDataUrl };
 })();
