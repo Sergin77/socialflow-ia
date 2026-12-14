@@ -196,6 +196,9 @@ const SFGenerator = (function () {
       '<div class="strategy-box">' +
         '<strong>Por que postar isso?</strong> ' + A.escapeHtml(whyText) +
       "</div>";
+    const autoRevHtml = (typeof SFExperience !== "undefined" && SFExperience.renderAutoReviewHtml)
+      ? SFExperience.renderAutoReviewHtml(result, biz)
+      : "";
     A.$("#caption-output").innerHTML = whyHtml + blocks.map(function (b, idx) {
       return (
         '<div class="result-block">' +
@@ -206,7 +209,7 @@ const SFGenerator = (function () {
           "<p>" + A.escapeHtml(b[1]).replace(/\n/g, "<br>") + "</p>" +
         "</div>"
       );
-    }).join("") + renderSourcesHtml(sources) + renderReviewChecklistHtml(nicheId);
+    }).join("") + renderSourcesHtml(sources) + autoRevHtml + renderReviewChecklistHtml(nicheId);
 
     const preview = A.$("#caption-preview");
     if (preview) {
