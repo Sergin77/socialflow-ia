@@ -26,7 +26,7 @@ const SFStore = (function () {
       posts: [],
       postMetrics: {},
       usage: [],
-      settings: { userName: "", defaultPlatform: "Instagram", plan: "free" }
+      settings: { userName: "", defaultPlatform: "Instagram", plan: "free", uxMode: "pro" }
     };
   }
 
@@ -140,7 +140,9 @@ const SFStore = (function () {
         differentials: "", mainGoal: "", brandColor: "#715CF5", socials: "", weeklyCapacity: 3,
         catalog: [],
         brandGuide: null,
-        brandGuideHistory: []
+        brandGuideHistory: [],
+        onboarding: null,
+        memory: { enabled: true, notes: [] }
       };
     }
     const ex = state.bizExtras[id];
@@ -155,7 +157,11 @@ const SFStore = (function () {
       weeklyCapacity: Math.max(1, Math.min(14, Number(ex.weeklyCapacity) || 3)),
       catalog: Array.isArray(ex.catalog) ? clone(ex.catalog) : [],
       brandGuide: ex.brandGuide ? clone(ex.brandGuide) : null,
-      brandGuideHistory: Array.isArray(ex.brandGuideHistory) ? clone(ex.brandGuideHistory) : []
+      brandGuideHistory: Array.isArray(ex.brandGuideHistory) ? clone(ex.brandGuideHistory) : [],
+      onboarding: ex.onboarding ? clone(ex.onboarding) : null,
+      memory: ex.memory && typeof ex.memory === "object"
+        ? { enabled: ex.memory.enabled !== false, notes: Array.isArray(ex.memory.notes) ? clone(ex.memory.notes) : [] }
+        : { enabled: true, notes: [] }
     };
   }
 
@@ -174,7 +180,9 @@ const SFStore = (function () {
       weeklyCapacity: extras.weeklyCapacity !== undefined ? Math.max(1, Math.min(14, Number(extras.weeklyCapacity) || 3)) : prev.weeklyCapacity,
       catalog: Array.isArray(extras.catalog) ? clone(extras.catalog).slice(0, 10) : prev.catalog,
       brandGuide: extras.brandGuide !== undefined ? clone(extras.brandGuide) : prev.brandGuide,
-      brandGuideHistory: Array.isArray(extras.brandGuideHistory) ? clone(extras.brandGuideHistory).slice(0, 10) : prev.brandGuideHistory
+      brandGuideHistory: Array.isArray(extras.brandGuideHistory) ? clone(extras.brandGuideHistory).slice(0, 10) : prev.brandGuideHistory,
+      onboarding: extras.onboarding !== undefined ? clone(extras.onboarding) : prev.onboarding,
+      memory: extras.memory !== undefined ? clone(extras.memory) : prev.memory
     };
     state.bizExtras[id] = merged;
     persist();
