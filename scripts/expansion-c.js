@@ -348,12 +348,18 @@
       }).join("\n\n") +
       (data.synthesis ? "\n\nSíntese de hipóteses: " + data.synthesis : "");
 
+    const premisesHtml =
+      '<div class="notice notice-warning" style="margin-bottom:12px;">' +
+        '<strong>Premissas e limitações desta simulação:</strong> os perfis abaixo são <strong>hipóteses fictícias</strong> geradas para apoiar a revisão do texto — <strong>não substituem pesquisa real com clientes</strong> nem preveem vendas.' +
+      '</div>';
+
     out.innerHTML =
+      premisesHtml +
       '<div class="campaign-grid">' +
-        personas.map(function (p) {
+        personas.map(function (p, idx) {
           return (
             '<article class="reel-card spot-card">' +
-              '<span class="tag" style="margin-bottom:6px;display:inline-block;">Persona fictícia · Simulação</span>' +
+              '<span class="tag" style="margin-bottom:6px;display:inline-block;">Hipótese #' + (idx + 1) + ' · Persona fictícia</span>' +
               "<h4>" + A.escapeHtml(p.name || "") + "</h4>" +
               '<p class="small"><strong>Entendimento:</strong> ' + A.escapeHtml(p.understanding || "") + "</p>" +
               '<p class="small"><strong>Dúvida / objeção:</strong> ' + A.escapeHtml(p.objection || "") + "</p>" +
@@ -362,7 +368,7 @@
           );
         }).join("") +
       "</div>" +
-      (data.synthesis ? '<div class="strategy-box" style="margin-top:14px;"><strong>Síntese das hipóteses ' + (isAI ? "(IA · simulação)" : "(simulação)") + ':</strong> ' + A.escapeHtml(data.synthesis) + "</div>" : "");
+      (data.synthesis ? '<div class="strategy-box" style="margin-top:14px;"><strong>Comparativo de hipóteses ' + (isAI ? "(IA · simulação)" : "(simulação)") + ':</strong> ' + A.escapeHtml(data.synthesis) + "</div>" : "");
 
     box.classList.remove("hidden");
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
