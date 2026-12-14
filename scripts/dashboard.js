@@ -148,9 +148,16 @@
     if (goalBar) goalBar.style.width = Math.round((weeklyDone / weeklyTarget) * 100) + "%";
 
     const totals = SFStore.getTotalMetrics ? SFStore.getTotalMetrics() : { contacts: 0, clicks: 0, orders: 0 };
-    animateNumber(A.$("#dash-opp-contacts"), totals.contacts);
-    animateNumber(A.$("#dash-opp-clicks"), totals.clicks);
-    animateNumber(A.$("#dash-opp-orders"), totals.orders);
+    const hasMetrics = (totals.contacts + totals.clicks + totals.orders) > 0;
+    if (hasMetrics) {
+      animateNumber(A.$("#dash-opp-contacts"), totals.contacts);
+      animateNumber(A.$("#dash-opp-clicks"), totals.clicks);
+      animateNumber(A.$("#dash-opp-orders"), totals.orders);
+    } else {
+      if (A.$("#dash-opp-contacts")) A.$("#dash-opp-contacts").textContent = "—";
+      if (A.$("#dash-opp-clicks")) A.$("#dash-opp-clicks").textContent = "—";
+      if (A.$("#dash-opp-orders")) A.$("#dash-opp-orders").textContent = "—";
+    }
 
     // 09. SocialFlow Score (5 dimensões de 0 a 20 — verificável e com proteção contra dados insuficientes)
     renderSocialFlowScore(business, posts, scheduledThisWeek, weeklyTarget);
@@ -436,7 +443,7 @@
           return '<div class="catalog-row" style="padding:8px 10px;"><div><strong style="font-size:0.8rem;">' + d.label + '</strong><span class="small muted" style="display:block;font-size:0.72rem;">' + A.escapeHtml(d.ev) + '</span></div><strong style="color:var(--azul);">' + d.val + "/20</strong></div>";
         }).join("") +
       "</div>" +
-      '<p class="small muted" style="margin:0;font-size:0.74rem;">Mede maturidade da rotina editorial (dados manuais/locais) — <strong>não mede vendas</strong>.</p>';
+      '<p class="small muted" style="margin:0;font-size:0.74rem;"><strong>Atividade editorial</strong> (cálculo reproduzível sobre seus dados internos) ≠ <strong>Desempenho real</strong> (alcance/vendas dependem de preenchimento manual).</p>';
   }
 
   function renderWeeklyReport(business, posts, monday, weekStart, weekEnd, totals) {
