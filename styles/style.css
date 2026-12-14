@@ -2800,3 +2800,155 @@ body.ux-beginner .nav-item[data-view="ofertas"] {
 @media (max-width: 700px) {
   .command-bar { grid-template-columns: 1fr; }
 }
+
+/* =========================================================
+   Evolução 360° — Etapa 2: Estúdio 2.5 (Carrossel, Fotos,
+   Stories 5 telas, Lote, Teleprompter e Biblioteca de Mídia)
+   ========================================================= */
+
+.carousel-builder-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(113, 92, 245, 0.32);
+  background: rgba(113, 92, 245, 0.08);
+}
+.carousel-slide-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.carousel-slide-tabs .tab.active {
+  background: var(--roxo);
+  color: #fff;
+  border-color: var(--roxo);
+}
+.carousel-slide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.photo-adjust-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--borda-sutil);
+  background: var(--bg-deep);
+}
+.photo-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.photo-sliders label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--texto-2);
+}
+.photo-sliders input[type="range"] {
+  width: 100%;
+  accent-color: var(--roxo);
+}
+
+/* Teleprompter (12) */
+.teleprompter-modal-box {
+  max-width: 780px;
+  width: 94vw;
+}
+.teleprompter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.tp-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--texto-2);
+}
+.tp-ctrl input[type="range"] {
+  width: 96px;
+  accent-color: var(--roxo);
+}
+.teleprompter-stage {
+  position: relative;
+  height: 52vh;
+  min-height: 280px;
+  overflow-y: auto;
+  padding: 40px 26px 140px;
+  border-radius: 14px;
+  border: 1px solid var(--borda-sutil);
+  background: #070B16;
+  color: #F5F7FC;
+}
+.teleprompter-guide {
+  position: sticky;
+  top: 26%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(69, 184, 245, 0.45);
+  pointer-events: none;
+}
+.teleprompter-text {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  font-weight: 600;
+  font-size: 30px;
+  letter-spacing: -0.01em;
+}
+.teleprompter-text.is-mirrored {
+  transform: scaleX(-1);
+}
+
+/* Biblioteca de Mídia (13) */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+.media-card {
+  border-radius: 12px;
+  border: 1px solid var(--borda-sutil);
+  background: var(--bg-deep);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.media-thumb {
+  aspect-ratio: 4 / 3;
+  background: rgba(113, 92, 245, 0.08);
+  overflow: hidden;
+}
+.media-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.media-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.media-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+@media (max-width: 640px) {
+  .photo-sliders { grid-template-columns: 1fr; }
+  .teleprompter-stage { height: 48vh; padding: 28px 16px 120px; }
+}
