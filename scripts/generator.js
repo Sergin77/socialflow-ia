@@ -122,12 +122,91 @@ const SFGenerator = (function () {
     }
 
     return {
+      angle: "Direta / Benefício",
       title: fill(template.title, vars) + tone.emoji,
       caption: captionText,
       cta: fill(pick(D.ctas[input.goal]), Object.assign({}, vars, { canal: platform.channel })),
       hashtags: tags.join(" "),
       visual: fill(format.visual, { visual: fill(pick(niche.visuals), vars) })
     };
+  }
+
+  let captionVariants = [];
+  let activeVariantIndex = 0;
+  let lastCaptionIsAI = false;
+  let lastCaptionMeta = null;
+
+  function buildThreeCaptionVariants(baseResult, business, input) {
+    if (baseResult && Array.isArray(baseResult.variants) && baseResult.variants.length >= 3) {
+      return baseResult.variants.slice(0, 3).map(function (v, i) {
+        return {
+          angle: v.angle || ("Abordagem " + (i + 1)),
+          title: v.title || baseResult.title || "",
+          caption: v.caption || baseResult.caption || "",
+          cta: v.cta || baseResult.cta || "",
+          hashtags: v.hashtags || baseResult.hashtags || "",
+          visual: v.visual || baseResult.visual || "",
+          why: v.why || baseResult.why || ""
+        };
+      });
+    }
+    const bizName = (business && business.name) || "nossa empresa";
+    const city = (business && business.city) ? " em " + business.city : "";
+    const diff = (business && business.differentials) ? business.differentials : "cuidado nos detalhes e atendimento transparente";
+    const prod = (input && input.product) || "nosso serviço";
+
+    const v1 = Object.assign({ angle: "1. Direta e objetiva" }, baseResult);
+    const v2 = {
+      angle: "2. Bastidores e conexão",
+      title: "Por trás de " + prod + " na " + bizName,
+      caption:
+        "Muita gente só vê o resultado final de " + prod + ", mas o cuidado começa muito antes.\n\n" +
+        "Aqui na " + bizName + city + ", priorizamos " + diff + " em cada atendimento para você se sentir seguro do início ao fim.",
+      cta: baseResult.cta || "Quer ver como funciona na prática? Chame no WhatsApp ou direct.",
+      hashtags: baseResult.hashtags || "#bastidores #negociolocal",
+      visual: "Foto ou vídeo curto real dos bastidores preparando " + prod + ".",
+      why: "Humaniza a marca e gera confiança antes da decisão de compra."
+    };
+    const v3 = {
+      angle: "3. Educativa / Quebra de dúvida",
+      title: "O que observar antes de escolher " + prod,
+      caption:
+        "Ficou em dúvida se " + prod + " é a melhor opção para você?\n\n" +
+        "1) Verifique clareza de prazos e condições reais.\n" +
+        "2) Observe o cuidado no atendimento e no pós-venda.\n" +
+        "Na " + bizName + city + ", explicamos cada detalhe sem pressa antes de você decidir.",
+      cta: baseResult.cta || "Envie sua dúvida nos comentários ou no WhatsApp.",
+      hashtags: baseResult.hashtags || "#dicas #atendimentoreal",
+      visual: "Card limpo com 2 ou 3 pontos objetivos em destaque sobre " + prod + ".",
+      why: "Responde objeções frequentes e atrai seguidores mais preparados para fechar."
+    };
+    return [v1, v2, v3];
+  }
+
+  function applyPartialExcerptEdit(fullCaption, snippet, action, customReplacement) {
+    const text = String(fullCaption || "");
+    const target = String(snippet || "").trim();
+    if (!target) return { ok: false, error: "Informe ou selecione um trecho exato da legenda para revisar." };
+    const idx = text.indexOf(target);
+    if (idx === -1) return { ok: false, error: "Trecho não encontrado exatamente na legenda atual." };
+
+    let nextExcerpt = target;
+    if (action === "custom") {
+      const repl = String(customReplacement || "").trim();
+      if (!repl) return { ok: false, error: "Digite o novo texto para substituir o trecho selecionado." };
+      nextExcerpt = repl;
+    } else if (action === "shorten") {
+      const words = target.split(/\s+/);
+      nextExcerpt = words.length > 8 ? words.slice(0, Math.ceil(words.length * 0.65)).join(" ") + "." : target;
+    } else if (action === "direct") {
+      nextExcerpt = target.replace(/^(Oi!?\s*|Olá!?\s*|Você sabia que\s*)/i, "").trim();
+      if (nextExcerpt.length) nextExcerpt = nextExcerpt.charAt(0).toUpperCase() + nextExcerpt.slice(1);
+    } else if (action === "warm") {
+      nextExcerpt = "Com carinho e transparência: " + target.charAt(0).toLowerCase() + target.slice(1);
+    }
+
+    const updated = text.slice(0, idx) + nextExcerpt + text.slice(idx + target.length);
+    return { ok: true, caption: updated, replaced: nextExcerpt };
   }
 
   function renderSourcesHtml(sources) {
@@ -170,21 +249,36 @@ const SFGenerator = (function () {
     );
   }
 
-  function renderCaption(result, isAI, meta) {
+  function renderCaption(result, isAI, meta, keepVariants) {
+    lastCaptionIsAI = Boolean(isAI);
+    lastCaptionMeta = meta || null;
+    const biz = SFStore.getBusiness();
+    if (!keepVariants) {
+      captionVariants = buildThreeCaptionVariants(result, biz, lastCaptionInput);
+      activeVariantIndex = 0;
+      lastCaptionResult = captionVariants[0];
+      result = lastCaptionResult;
+    }
     const searchedWeb = Boolean(meta && meta.searchedWeb);
     const sources = (meta && meta.sources) || [];
-    const biz = SFStore.getBusiness();
     const goal = (lastCaptionInput && lastCaptionInput.goal) || "divulgar";
     const nicheId = (lastCaptionInput && lastCaptionInput.niche) || (biz && biz.niche) || "";
     const whyText = result.why || getStrategyTip(goal, biz);
     const titleEl = A.$("#caption-result-title");
-    if (titleEl) titleEl.textContent = isAI ? "Resultado gerado por IA" : "Resultado demonstrativo";
+    if (titleEl) titleEl.textContent = isAI ? "Resultado gerado por IA (3 abordagens)" : "Resultado demonstrativo (3 abordagens)";
     const tag = A.$("#caption-result .tag");
     if (tag) {
       tag.textContent = isAI
         ? (searchedWeb ? "✨ IA + Pesquisa na web · revise antes de publicar" : "✨ Gerado por IA · revise antes de publicar")
         : "Simulado · não é IA";
     }
+    const variantTabsHtml = captionVariants.length > 1
+      ? '<div class="tabs" role="tablist" aria-label="Abordagens geradas" style="margin-bottom:12px;">' +
+          captionVariants.map(function (v, idx) {
+            return '<button type="button" class="tab' + (idx === activeVariantIndex ? ' active' : '') + '" data-cap-variant="' + idx + '">' + A.escapeHtml(v.angle || ("Abordagem " + (idx + 1))) + '</button>';
+          }).join("") +
+        '</div>'
+      : "";
     const blocks = [
       ["Título", result.title],
       ["Legenda", result.caption],
@@ -196,10 +290,27 @@ const SFGenerator = (function () {
       '<div class="strategy-box">' +
         '<strong>Por que postar isso?</strong> ' + A.escapeHtml(whyText) +
       "</div>";
+    const partialEditHtml =
+      '<div class="partial-edit-box">' +
+        '<p class="result-label" style="margin-bottom:6px;">✏️ Revisão de trecho (preserva o restante da legenda)</p>' +
+        '<div class="form-grid" style="grid-template-columns: 1fr 1fr; gap:8px;">' +
+          '<input id="cap-partial-find" placeholder="Cole aqui o trecho exato da legenda que deseja ajustar…">' +
+          '<select id="cap-partial-action">' +
+            '<option value="custom">Substituir pelo texto ao lado</option>' +
+            '<option value="shorten">Encurtar somente este trecho</option>' +
+            '<option value="direct">Tornar trecho mais direto</option>' +
+            '<option value="warm">Tornar trecho mais acolhedor</option>' +
+          '</select>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">' +
+          '<input id="cap-partial-replace" style="flex:1;min-width:180px;" placeholder="Novo texto (usado se escolher Substituir)…">' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-partial-apply="1">Aplicar só no trecho</button>' +
+        '</div>' +
+      '</div>';
     const autoRevHtml = (typeof SFExperience !== "undefined" && SFExperience.renderAutoReviewHtml)
       ? SFExperience.renderAutoReviewHtml(result, biz)
       : "";
-    A.$("#caption-output").innerHTML = whyHtml + blocks.map(function (b, idx) {
+    A.$("#caption-output").innerHTML = variantTabsHtml + whyHtml + blocks.map(function (b, idx) {
       return (
         '<div class="result-block">' +
           '<div class="result-block-head">' +
@@ -209,7 +320,7 @@ const SFGenerator = (function () {
           "<p>" + A.escapeHtml(b[1]).replace(/\n/g, "<br>") + "</p>" +
         "</div>"
       );
-    }).join("") + renderSourcesHtml(sources) + autoRevHtml + renderReviewChecklistHtml(nicheId);
+    }).join("") + partialEditHtml + renderSourcesHtml(sources) + autoRevHtml + renderReviewChecklistHtml(nicheId);
 
     const preview = A.$("#caption-preview");
     if (preview) {
@@ -652,6 +763,37 @@ const SFGenerator = (function () {
     });
   }
   A.$("#caption-output").addEventListener("click", function (event) {
+    const varBtn = event.target.closest("[data-cap-variant]");
+    if (varBtn && captionVariants.length) {
+      const idx = Number(varBtn.dataset.capVariant);
+      if (captionVariants[idx]) {
+        activeVariantIndex = idx;
+        lastCaptionResult = captionVariants[idx];
+        renderCaption(lastCaptionResult, lastCaptionIsAI, lastCaptionMeta, true);
+      }
+      return;
+    }
+    const partBtn = event.target.closest("[data-partial-apply]");
+    if (partBtn && lastCaptionResult) {
+      const findEl = A.$("#cap-partial-find");
+      const actEl = A.$("#cap-partial-action");
+      const replEl = A.$("#cap-partial-replace");
+      const res = applyPartialExcerptEdit(
+        lastCaptionResult.caption,
+        findEl ? findEl.value : "",
+        actEl ? actEl.value : "custom",
+        replEl ? replEl.value : ""
+      );
+      if (!res.ok) {
+        A.toast(res.error, "error");
+        return;
+      }
+      lastCaptionResult.caption = res.caption;
+      if (captionVariants[activeVariantIndex]) captionVariants[activeVariantIndex].caption = res.caption;
+      renderCaption(lastCaptionResult, lastCaptionIsAI, lastCaptionMeta, true);
+      A.toast("Trecho revisado com sucesso — o restante da legenda foi preservado!", "success");
+      return;
+    }
     const btn = event.target.closest("[data-copy-block]");
     if (!btn || !lastCaptionResult) return;
     const fields = [lastCaptionResult.title, lastCaptionResult.caption, lastCaptionResult.cta, lastCaptionResult.hashtags, lastCaptionResult.visual];
