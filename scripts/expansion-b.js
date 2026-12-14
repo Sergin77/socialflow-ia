@@ -172,7 +172,13 @@
     const revised = clean.replace(/(imperdível|não perca tempo|eleve sua experiência)/gi, "").trim() +
       (hasCta ? "" : "\n\nChame pelo " + contact + cityBit + " para mais informações.");
 
-    return { total: total, criteria: criteria, revised: revised };
+    const clicheMatch = clean.match(/(eleve sua experiência|imperdível|descubra o segredo|revolucione|não perca tempo)/i);
+    const flaggedExcerpts = [];
+    if (clicheMatch) flaggedExcerpts.push('Clichê detectado: "' + clicheMatch[0] + '" → substitua por um benefício concreto do negócio.');
+    if (lines[0] && lines[0].length > 125) flaggedExcerpts.push('1ª linha longa (' + lines[0].length + ' chars): "' + lines[0].slice(0, 80) + '…" → encurte para prender leitura.');
+    if (!hasCta) flaggedExcerpts.push('Final do texto sem CTA claro → adicione convite objetivo para contato.');
+
+    return { total: total, criteria: criteria, revised: revised, flaggedExcerpts: flaggedExcerpts };
   }
 
   function renderEvaluation(original, result, isAI) {
@@ -187,12 +193,19 @@
     }, 0);
     if (badge) badge.textContent = "Nota editorial: " + sum + " / 100" + (isAI ? " · IA" : "");
 
+    const excerptsHtml = (Array.isArray(result.flaggedExcerpts) && result.flaggedExcerpts.length)
+      ? '<div class="notice notice-warning" style="margin-top:12px;"><strong>Trechos apontados para revisão localizada:</strong><ul style="margin:6px 0 0 18px;font-size:0.84rem;">' +
+          result.flaggedExcerpts.map(function (ex) { return "<li>" + A.escapeHtml(ex) + "</li>"; }).join("") +
+        "</ul></div>"
+      : "";
+
     out.innerHTML =
       '<div class="eval-grid">' +
         (result.criteria || []).map(function (c) {
           return '<div class="opp-box"><strong>' + Number(c.score) + '/20</strong><span>' + A.escapeHtml(c.name) + '</span><p class="small muted" style="margin:6px 0 0;font-size:0.74rem;">' + A.escapeHtml(c.note || "") + "</p></div>";
         }).join("") +
       "</div>" +
+      excerptsHtml +
       '<div class="dash-split" style="margin-top:14px;">' +
         '<div class="result-block" style="margin:0;"><p class="result-label">Original (preservado)</p><p>' + A.escapeHtml(original).replace(/\n/g, "<br>") + "</p></div>" +
         '<div class="result-block" style="margin:0;border-color:rgba(113,92,245,0.45);">' +
@@ -279,10 +292,22 @@
     if (!ok) return;
 
     const calc = computeOffer();
+    if (calc.discount > 0 && calc.price <= 0) {
+      A.toast("Informe um preço original maior que zero quando houver desconto.", "error");
+      return;
+    }
+    if (calc.hasCost && calc.margin < 0) {
+      A.toast("Inconsistência: o preço final ficou abaixo do custo informado. Ajuste o desconto ou preço antes de continuar.", "error");
+      return;
+    }
     const fmt = function (v) { return "R$ " + v.toFixed(2).replace(".", ","); };
     const prod = A.$("#offer-product").value.trim();
     const type = A.$("#offer-type").value;
     const validity = A.$("#offer-validity").value.trim();
+    if (/(acaba em \d+ min|última chance na vida|urgente agora)/i.test(validity)) {
+      A.toast("Use uma data ou condição real na validade (evite urgência artificial).", "error");
+      return;
+    }
     const rules = A.$("#offer-rules").value.trim();
 
     const summary =
