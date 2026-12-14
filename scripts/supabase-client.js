@@ -295,21 +295,38 @@ const SFSupabase = (function () {
     return true;
   }
 
+  const aiTelemetry = { calls: 0, errors: 0, lastLatencyMs: 0, lastPromptVersion: null };
+
+  function getTelemetry() {
+    return Object.assign({}, aiTelemetry);
+  }
+
   async function generateWithAI(mode, business, input) {
     const sb = getClient();
     if (!sb || !cachedUser) throw new Error("Faça login para gerar com IA.");
+    const startedAt = Date.now();
+    aiTelemetry.calls += 1;
     const timeoutPromise = new Promise(function (_, reject) {
       setTimeout(function () {
         reject(new Error("Tempo esgotado (45s). Confira se a função 'generate-content' está publicada no Supabase."));
       }, 45000);
     });
-    const res = await Promise.race([
-      sb.functions.invoke("generate-content", {
-        body: { mode: mode, business: business, input: input }
-      }),
-      timeoutPromise
-    ]);
+    let res;
+    try {
+      res = await Promise.race([
+        sb.functions.invoke("generate-content", {
+          body: { mode: mode, business: business, input: input }
+        }),
+        timeoutPromise
+      ]);
+    } catch (netErr) {
+      aiTelemetry.errors += 1;
+      aiTelemetry.lastLatencyMs = Date.now() - startedAt;
+      throw netErr;
+    }
+    aiTelemetry.lastLatencyMs = Date.now() - startedAt;
     if (res.error) {
+      aiTelemetry.errors += 1;
       let msg = "";
       try {
         if (res.error.context && typeof res.error.context.json === "function") {
@@ -322,6 +339,7 @@ const SFSupabase = (function () {
       }
       throw new Error(msg || res.error.message || "Erro ao chamar a IA no servidor.");
     }
+    if (res.data && res.data.promptVersion) aiTelemetry.lastPromptVersion = res.data.promptVersion;
     return res.data;
   }
 
@@ -368,6 +386,6 @@ const SFSupabase = (function () {
     isEnabled, isLoggedIn, signIn, signUp, signOut, resetPassword, updatePassword, getUser,
     getMyBusiness, getMyBusinesses, saveMyBusiness, saveBusinessExtras, deleteMyBusiness, setActiveBusinessId,
     getPosts, createPost, updatePost, savePostMetrics, deletePost,
-    generateWithAI, getUsageStatus, deleteAllMyData
+    generateWithAI, getTelemetry, getUsageStatus, deleteAllMyData
   };
 })();
