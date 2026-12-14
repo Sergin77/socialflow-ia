@@ -133,11 +133,22 @@ const SFExperience = (function () {
         if (A.$("#team-goal")) A.$("#team-goal").value = raw;
       }};
     }
-    if (isReels) {
-      return { route: "reels", tool: "Ideias para Reels", actionLabel: "Abrir Ideias para Reels →", prefill: function () {
-        if (A.$("#reel-product")) A.$("#reel-product").value = raw.slice(0, 55);
-        if (A.$("#reel-notes")) A.$("#reel-notes").value = raw;
-      }};
+    const isProtectedCard = /(card|carrossel|foto|imagem|estúdio visual|estudio visual)/i.test(lower);
+    const isProtectedCal = /(calendário|calendario|agendar data)/i.test(lower);
+
+    if (isProtectedCard || isProtectedCal || isReels) {
+      const modName = isProtectedCard ? "Estúdio Visual" : (isProtectedCal ? "Calendário Editorial" : "Gerador de Reels");
+      return {
+        route: "legendas",
+        protectedModule: modName,
+        tool: "Gerar legenda (alternativa segura)",
+        actionLabel: "Preparar texto em Gerar legenda →",
+        prefill: function () {
+          if (typeof SFGenerator !== "undefined" && SFGenerator.prefillCaption) {
+            SFGenerator.prefillCaption({ product: raw.slice(0, 55), goal: "divulgar", notes: raw });
+          }
+        }
+      };
     }
     if (isBio) {
       return { route: "bio", tool: "Gerador de Bio", actionLabel: "Abrir Gerador de Bio →", prefill: function () {
@@ -158,13 +169,39 @@ const SFExperience = (function () {
     const out = A.$("#command-plan-output");
     if (!input || !out) return;
     const text = input.value.trim();
-    if (text.length < 4) {
-      A.toast("Descreva em poucas palavras o que você quer divulgar hoje.", "error");
+    if (text.length < 8 || text.split(/\s+/).length < 2) {
+      out.innerHTML =
+        '<div class="notice notice-warning" style="margin-bottom:0;">' +
+          '<strong>Pedido muito curto ou ambíguo:</strong> informe o produto/serviço e o objetivo (ex.: <em>"divulgar corte + barba para sexta"</em>) para montarmos uma prévia exata.' +
+        '</div>';
+      out.classList.remove("hidden");
       return;
     }
     const biz = SFStore.getBusiness();
     const plan = parseCommand(text);
     pendingCommand = plan;
+
+    // Localiza produtos e conteúdos já cadastrados relacionados ao pedido
+    const tokens = text.toLowerCase().split(/\s+/).filter(function (w) { return w.length >= 4; });
+    const matchedCat = (biz && Array.isArray(biz.catalog) ? biz.catalog : []).filter(function (c) {
+      const s = (c.name + " " + (c.detail || "")).toLowerCase();
+      return tokens.some(function (t) { return s.includes(t); });
+    }).slice(0, 3);
+    const matchedPosts = SFStore.getPosts().filter(function (p) {
+      const s = ((p.title || "") + " " + (p.caption || "")).toLowerCase();
+      return tokens.some(function (t) { return s.includes(t); });
+    }).slice(0, 2);
+
+    const foundHtml = (matchedCat.length || matchedPosts.length)
+      ? '<p class="small muted" style="margin:0 0 8px;"><strong>Encontrado no seu cadastro:</strong> ' +
+          (matchedCat.length ? 'Catálogo (' + matchedCat.map(function (c) { return A.escapeHtml(c.name); }).join(", ") + ') ' : '') +
+          (matchedPosts.length ? '· Posts existentes (' + matchedPosts.map(function (p) { return A.escapeHtml(p.title); }).join(", ") + ')' : '') +
+        '</p>'
+      : '';
+
+    const protectedHtml = plan.protectedModule
+      ? '<p class="small" style="color:var(--azul);margin:0 0 8px;"><strong>Escopo protegido:</strong> o módulo <em>' + A.escapeHtml(plan.protectedModule) + '</em> não é modificado automaticamente pela Central de Comando. Você pode preparar o texto primeiro em Gerar legenda com sua confirmação.</p>'
+      : '';
 
     const missingAlert = !biz
       ? '<p class="small" style="color:var(--alerta);margin:0 0 8px;"><strong>Dado ausente:</strong> cadastre sua empresa em <a href="#empresa">Minha empresa</a> para personalizar melhor o resultado.</p>'
@@ -173,7 +210,9 @@ const SFExperience = (function () {
     out.innerHTML =
       '<div class="strategy-box" style="margin-bottom:0;">' +
         missingAlert +
-        '<p style="margin:0 0 8px;"><strong>Plano sugerido para aprovação:</strong> usar <strong>' + A.escapeHtml(plan.tool) + '</strong> com o pedido <em>"' + A.escapeHtml(text) + '"</em> (gera rascunhos sem publicação automática).</p>' +
+        protectedHtml +
+        foundHtml +
+        '<p style="margin:0 0 8px;"><strong>Prévia para confirmação:</strong> abrir <strong>' + A.escapeHtml(plan.tool) + '</strong> com o pedido <em>"' + A.escapeHtml(text) + '"</em> (nenhuma alteração é feita sem seu clique).</p>' +
         '<div class="form-actions" style="margin:0;">' +
           '<button type="button" class="btn btn-primary btn-sm" id="cmd-approve-btn">' + A.escapeHtml(plan.actionLabel) + "</button>" +
           '<button type="button" class="btn btn-ghost btn-sm" id="cmd-cancel-btn">Cancelar</button>' +
