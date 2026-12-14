@@ -10,7 +10,7 @@
 
 const SFApp = (function () {
   const D = DEMO_CONTENT;
-  const VIEWS = ["dashboard", "empresa", "estrategista", "consultor", "diagnostico", "equipe", "local", "simulador", "legendas", "campanha", "multiplicador", "avaliador", "ofertas", "reels", "card", "lote", "bio", "respostas", "calendario", "historico", "configuracoes"];
+  const VIEWS = ["dashboard", "empresa", "estrategista", "consultor", "diagnostico", "equipe", "local", "simulador", "comercial", "legendas", "campanha", "multiplicador", "avaliador", "ofertas", "reels", "card", "lote", "bio", "respostas", "calendario", "historico", "configuracoes"];
   const renderers = {};      // funções que desenham cada tela
   let currentView = "dashboard";
   let loadingRemote = false;
@@ -948,7 +948,7 @@ const SFApp = (function () {
     toISODate, parseISODate, formatDate, addDays, startOfWeek,
     nicheLabel, statusLabel, typeLabel,
     setError, validate,
-    onShow, refresh, isLoadingRemote: function () { return loadingRemote; },
+    onShow, showView, refresh, isLoadingRemote: function () { return loadingRemote; },
     openPostModal, renderPostItem, postToText
   };
 })();
