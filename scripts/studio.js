@@ -192,11 +192,11 @@ const SFStudio = (function () {
       }
 
       try {
-        const saved = SFStore.savePost({
+        const saved = SFStore.addPost({
           title: result.title || (item.angle + ": " + batchState.config.product),
           content_type: "calendario",
           status: "rascunho",
-          date: item.date,
+          scheduled_for: item.date,
           caption: result.caption || "",
           cta: result.cta || "",
           hashtags: result.hashtags || "",
@@ -559,7 +559,7 @@ const SFStudio = (function () {
     });
   }
 
-  A.registerView("lote", function () {
+  A.onShow("lote", function () {
     renderBatchProgress();
     renderMediaLibrary();
   });
