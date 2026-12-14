@@ -50,25 +50,59 @@ const SFCommercial = (function () {
   });
 
   /* =====================================================
-     07. INTELIGÊNCIA SAZONAL FILTRADA
+     07. INTELIGÊNCIA SAZONAL FILTRADA (DINÂMICA POR ANO)
      ===================================================== */
-  const SEASONAL_DATES = [
-    { date: "2026-01-15", name: "Volta às Aulas & Rotina", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "educacao", "papelaria", "servicos", "saude", "academia"], angle: "Mostre como seu produto/serviço ajuda o cliente a retomar a rotina com praticidade." },
-    { date: "2026-02-17", name: "Carnaval", regions: ["br", "sudeste", "nordeste", "norte"], tags: ["all", "beleza", "salao", "moda", "alimentacao", "turismo", "eventos"], angle: "Informe horários especiais de funcionamento e prepare kits ou serviços pré-feriado." },
-    { date: "2026-03-08", name: "Dia Internacional da Mulher", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "beleza", "estetica", "moda", "presentes", "alimentacao", "saude"], angle: "Homenagem genuína + opções de presente ou autocuidado sem clichês." },
-    { date: "2026-03-15", name: "Dia do Consumidor", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all"], angle: "Agradeça clientes recorrentes e ofereça uma condição especial transparente." },
-    { date: "2026-04-05", name: "Páscoa", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "confeitaria", "alimentacao", "presentes", "varejo"], angle: "Abra encomendas com prazo claro, bastidores de produção e opções presenteáveis." },
-    { date: "2026-05-10", name: "Dia das Mães", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "beleza", "estetica", "moda", "presentes", "alimentacao", "confeitaria"], angle: "Crie combos presenteáveis ou vale-experiência com reserva antecipada." },
-    { date: "2026-06-12", name: "Dia dos Namorados", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "alimentacao", "restaurante", "confeitaria", "presentes", "moda", "beleza"], angle: "Sugira experiências a dois, encomendas especiais ou kits prontos para presentear." },
-    { date: "2026-06-24", name: "São João / Festas Juninas", regions: ["nordeste", "br", "sudeste", "norte", "centro-oeste"], tags: ["all", "alimentacao", "confeitaria", "moda", "eventos"], angle: "Traga receitas típicas, looks temáticos ou kits para festas em família." },
-    { date: "2026-07-10", name: "Temporada de Inverno / Férias", regions: ["sul", "sudeste", "centro-oeste", "br"], tags: ["all", "moda", "alimentacao", "turismo", "estetica", "saude"], angle: "Destaque produtos e serviços ideais para o clima mais frio ou período de férias." },
-    { date: "2026-08-09", name: "Dia dos Pais", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "barbearia", "moda", "presentes", "alimentacao", "automotivo"], angle: "Monte opções práticas de presente ou experiências pensadas para pais." },
-    { date: "2026-09-15", name: "Dia do Cliente", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all"], angle: "Mostre depoimentos reais e ofereça um mimo ou benefício para quem já compra com você." },
-    { date: "2026-09-20", name: "Semana Farroupilha (RS/Sul)", regions: ["sul"], tags: ["all", "alimentacao", "moda", "eventos", "varejo"], angle: "Valorize a cultura regional com comunicação respeitosa e horários de atendimento." },
-    { date: "2026-10-12", name: "Dia das Crianças", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "presentes", "alimentacao", "confeitaria", "educacao", "moda"], angle: "Apresente sugestões por faixa etária e facilite pedidos pelo WhatsApp." },
-    { date: "2026-11-27", name: "Black Friday (Oferta Honesta)", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all"], angle: "Crie lista VIP antecipada com descontos reais e estoque/vagas transparentes." },
-    { date: "2026-12-25", name: "Natal e Festas de Fim de Ano", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all"], angle: "Divulgue prazos finais de pedido/agendamento, horários de dezembro e kits de presente." }
-  ];
+  function computeEasterDate(year) {
+    // Algoritmo de Meeus/Jones/Butcher (preciso para qualquer ano gregoriano)
+    const a = year % 19;
+    const b = Math.floor(year / 100);
+    const c = year % 100;
+    const d = Math.floor(b / 4);
+    const e = b % 4;
+    const f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4);
+    const k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31);
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, month - 1, day);
+  }
+
+  function nthWeekdayOfMonth(year, monthIdx, weekday, nth) {
+    const first = new Date(year, monthIdx, 1);
+    const diff = (weekday - first.getDay() + 7) % 7;
+    return new Date(year, monthIdx, 1 + diff + (nth - 1) * 7);
+  }
+
+  function buildSeasonalDatesForYear(year) {
+    const easter = computeEasterDate(year);
+    const carnaval = A.addDays(easter, -47);
+    const mothersDay = nthWeekdayOfMonth(year, 4, 0, 2); // 2º domingo de maio
+    const fathersDay = nthWeekdayOfMonth(year, 7, 0, 2); // 2º domingo de agosto
+    const blackFriday = nthWeekdayOfMonth(year, 10, 5, 4); // 4ª sexta de novembro
+    const y = String(year);
+
+    return [
+      { date: y + "-01-15", name: "Volta às Aulas & Rotina", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "educacao", "papelaria", "servicos", "saude", "academia"], angle: "Mostre como seu produto/serviço ajuda o cliente a retomar a rotina com praticidade." },
+      { date: A.toISODate(carnaval), name: "Carnaval", regions: ["br", "sudeste", "nordeste", "norte"], tags: ["all", "beleza", "salao", "moda", "alimentacao", "turismo", "eventos"], angle: "Informe horários especiais de funcionamento e prepare kits ou serviços pré-feriado." },
+      { date: y + "-03-08", name: "Dia Internacional da Mulher", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "beleza", "estetica", "moda", "presentes", "alimentacao", "saude"], angle: "Homenagem genuína + opções de presente ou autocuidado sem clichês." },
+      { date: y + "-03-15", name: "Dia do Consumidor", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all"], angle: "Agradeça clientes recorrentes e ofereça uma condição especial transparente." },
+      { date: A.toISODate(easter), name: "Páscoa", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "confeitaria", "alimentacao", "presentes", "varejo"], angle: "Abra encomendas com prazo claro, bastidores de produção e opções presenteáveis." },
+      { date: A.toISODate(mothersDay), name: "Dia das Mães", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "beleza", "estetica", "moda", "presentes", "alimentacao", "confeitaria"], angle: "Crie combos presenteáveis ou vale-experiência com reserva antecipada." },
+      { date: y + "-06-12", name: "Dia dos Namorados", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "alimentacao", "restaurante", "confeitaria", "presentes", "moda", "beleza"], angle: "Sugira experiências a dois, encomendas especiais ou kits prontos para presentear." },
+      { date: y + "-06-24", name: "São João / Festas Juninas", regions: ["nordeste", "br", "sudeste", "norte", "centro-oeste"], tags: ["all", "alimentacao", "confeitaria", "moda", "eventos"], angle: "Traga receitas típicas, looks temáticos ou kits para festas em família." },
+      { date: y + "-07-10", name: "Temporada de Inverno / Férias", regions: ["sul", "sudeste", "centro-oeste", "br"], tags: ["all", "moda", "alimentacao", "turismo", "estetica", "saude"], angle: "Destaque produtos e serviços ideais para o clima mais frio ou período de férias." },
+      { date: A.toISODate(fathersDay), name: "Dia dos Pais", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "barbearia", "moda", "presentes", "alimentacao", "automotivo"], angle: "Monte opções práticas de presente ou experiências pensadas para pais." },
+      { date: y + "-09-15", name: "Dia do Cliente", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all"], angle: "Mostre depoimentos reais e ofereça um mimo ou benefício para quem já compra com você." },
+      { date: y + "-09-20", name: "Semana Farroupilha (RS/Sul)", regions: ["sul"], tags: ["all", "alimentacao", "moda", "eventos", "varejo"], angle: "Valorize a cultura regional com comunicação respeitosa e horários de atendimento." },
+      { date: y + "-10-12", name: "Dia das Crianças", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all", "presentes", "alimentacao", "confeitaria", "educacao", "moda"], angle: "Apresente sugestões por faixa etária e facilite pedidos pelo WhatsApp." },
+      { date: A.toISODate(blackFriday), name: "Black Friday (Oferta Honesta)", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all"], angle: "Crie lista VIP antecipada com descontos reais e estoque/vagas transparentes." },
+      { date: y + "-12-25", name: "Natal e Festas de Fim de Ano", regions: ["br", "sudeste", "sul", "nordeste", "norte", "centro-oeste"], tags: ["all"], angle: "Divulgue prazos finais de pedido/agendamento, horários de dezembro e kits de presente." }
+    ];
+  }
 
   function renderSeasonal() {
     const list = A.$("#saz-list");
@@ -78,8 +112,10 @@ const SFCommercial = (function () {
     const filterMode = A.$("#saz-filter") ? A.$("#saz-filter").value : "active";
     const biz = SFStore.getBusiness();
     const nicheId = (biz && biz.niche) ? biz.niche.toLowerCase() : "";
+    const currentYear = new Date().getFullYear();
+    const allDates = buildSeasonalDatesForYear(currentYear);
 
-    const filtered = SEASONAL_DATES.filter(function (item) {
+    const filtered = allDates.filter(function (item) {
       const regionOk = region === "br" || item.regions.indexOf(region) >= 0;
       if (!regionOk) return false;
       if (filterMode === "all" || !nicheId) return true;
@@ -95,7 +131,7 @@ const SFCommercial = (function () {
           '<div class="item-meta">' +
             '<span class="tag tag-blue">' + A.formatDate(item.date) + '</span>' +
             '<span class="tag">Preparar em: ' + A.formatDate(prepISO) + ' (-' + aheadDays + 'd)</span>' +
-            '<span class="small muted">Fonte: Calendário Comercial BR 2026</span>' +
+            '<span class="tag">Sugestão editorial · Calendário BR ' + currentYear + '</span>' +
           '</div>' +
           '<h4>' + A.escapeHtml(item.name) + '</h4>' +
           '<p class="small muted" style="margin:4px 0 8px;">' + A.escapeHtml(item.angle) + '</p>' +
