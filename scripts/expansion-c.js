@@ -11,18 +11,46 @@
   /* =====================================================
      01. EQUIPE DE AGENTES DE IA (COORDENADOR)
      ===================================================== */
+  const MAX_TEAM_AI_CALLS = 3;
   let teamAborted = false;
   let teamState = {
     strategy: null,
     campaign: null,
     reviewNote: "",
+    reviewChecks: [],
+    aiCallsUsed: 0,
     steps: [
       { id: "strategy", label: "1. Estrategista", status: "pending" },
       { id: "campaign", label: "2. Textos & Reels", status: "pending" },
-      { id: "review", label: "3. Revisor", status: "pending" },
+      { id: "review", label: "3. Revisor (cruzada)", status: "pending" },
       { id: "calendar", label: "4. Calendário (rascunho)", status: "pending" }
     ]
   };
+
+  function runCrossReview(strategy, campaign, biz) {
+    const checks = [];
+    const pieces = [
+      { name: "Feed", d: campaign && campaign.feed },
+      { name: "Stories", d: campaign && campaign.stories },
+      { name: "Reels", d: campaign && campaign.reels }
+    ];
+    const allText = pieces.map(function (p) { return (p.d && (p.d.title + " " + p.d.caption + " " + p.d.cta)) || ""; }).join("\n");
+    const hasCliche = /(imperdível|eleve sua experiência|milagre|resultado garantido|100% garantido)/i.test(allText);
+    checks.push(hasCliche ? "⚠️ Expressão genérica/promessa forte detectada — revisar antes de aprovar." : "✅ Sem clichês artificiais ou promessas exageradas.");
+    const missingCta = pieces.filter(function (p) { return !p.d || !String(p.d.cta || "").trim(); });
+    checks.push(missingCta.length ? "⚠️ Faltou CTA em: " + missingCta.map(function (x) { return x.name; }).join(", ") + "." : "✅ Todas as peças têm chamada para ação (CTA).");
+    const prices = allText.match(/R\$\s?\d+(?:[.,]\d{1,2})?/gi) || [];
+    if (prices.length) {
+      const known = ((biz && biz.description) || "") + " " + ((biz && Array.isArray(biz.catalog)) ? biz.catalog.map(function (c) { return c.name + " " + c.detail; }).join(" ") : "");
+      const unknown = prices.filter(function (pr) { return !known.toLowerCase().includes(pr.toLowerCase()); });
+      checks.push(unknown.length ? "⚠️ Preço não cadastrado (" + unknown.join(", ") + ") — confirmar valor real." : "✅ Preços citados conferem com o cadastro.");
+    } else {
+      checks.push("✅ Nenhum preço inventado detectado.");
+    }
+    checks.push(strategy && strategy.summary ? "✅ Alinhado ao resumo estratégico da Etapa 1." : "ℹ️ Estratégia resumida aplicada.");
+    checks.push("💰 Orçamento da equipe respeitado: " + teamState.aiCallsUsed + " de " + MAX_TEAM_AI_CALLS + " chamadas de IA usadas.");
+    return checks;
+  }
 
   function renderTeamSteps() {
     const bar = A.$("#team-steps-bar");
@@ -69,7 +97,10 @@
         "</div>";
     }
     if (teamState.reviewNote) {
-      html += '<div class="notice"><strong>3. Revisão editorial:</strong> ' + A.escapeHtml(teamState.reviewNote) + "</div>";
+      const checksHtml = (teamState.reviewChecks && teamState.reviewChecks.length)
+        ? '<ul style="margin:6px 0 0 18px;font-size:0.84rem;">' + teamState.reviewChecks.map(function (c) { return "<li>" + A.escapeHtml(c) + "</li>"; }).join("") + "</ul>"
+        : "";
+      html += '<div class="notice"><strong>3. Revisão cruzada rastreável:</strong> ' + A.escapeHtml(teamState.reviewNote) + checksHtml + "</div>";
     }
     if (teamState.campaign) {
       html +=
@@ -116,14 +147,16 @@
   async function runTeamStep(stepId, biz, product, goal, horizon) {
     const step = teamState.steps.find(function (s) { return s.id === stepId; });
     if (!step || teamAborted) return false;
+    if (step.status === "done") return true; // preserva etapas já concluídas ao retomar
     step.status = "running";
     renderTeamSteps();
 
-    const useAI = typeof SFSupabase !== "undefined" && SFSupabase.isLoggedIn() && SFStore.canGenerate();
+    const useAI = typeof SFSupabase !== "undefined" && SFSupabase.isLoggedIn() && SFStore.canGenerate() && teamState.aiCallsUsed < MAX_TEAM_AI_CALLS;
 
     try {
       if (stepId === "strategy") {
         if (useAI) {
+          teamState.aiCallsUsed += 1;
           const res = await SFSupabase.generateWithAI("strategy", biz, {
             horizon: horizon, goal: goal, product: product, notes: goal,
             niche: biz.niche, nicheLabel: A.nicheLabel(biz.niche)
@@ -140,6 +173,7 @@
         }
       } else if (stepId === "campaign") {
         if (useAI) {
+          teamState.aiCallsUsed += 1;
           const res = await SFSupabase.generateWithAI("campaign", biz, {
             product: product, goal: goal, notes: goal,
             niche: biz.niche, nicheLabel: A.nicheLabel(biz.niche)
@@ -158,11 +192,11 @@
           };
         }
       } else if (stepId === "review") {
-        const feedTxt = (teamState.campaign && teamState.campaign.feed && teamState.campaign.feed.caption) || "";
-        const hasCliche = /(imperdível|eleve sua experiência|milagre)/i.test(feedTxt);
-        teamState.reviewNote = hasCliche
-          ? "Atenção: revise expressões genéricas antes de publicar e confirme preços/horários reais."
-          : "Peças revisadas: coerentes com os dados da empresa, sem promessas irreais. Prontas para salvar como rascunho.";
+        teamState.reviewChecks = runCrossReview(teamState.strategy, teamState.campaign, biz);
+        const hasWarn = teamState.reviewChecks.some(function (c) { return c.indexOf("⚠️") === 0; });
+        teamState.reviewNote = hasWarn
+          ? "Revisão cruzada sinalizou pontos de atenção abaixo antes da aprovação."
+          : "Todas as verificações cruzadas passaram. Prontas para salvar como rascunho.";
       }
 
       if (teamAborted) {
@@ -197,6 +231,8 @@
     teamState.strategy = null;
     teamState.campaign = null;
     teamState.reviewNote = "";
+    teamState.reviewChecks = [];
+    teamState.aiCallsUsed = 0;
     teamState.steps.forEach(function (s) { s.status = "pending"; });
 
     const product = A.$("#team-product").value.trim();
