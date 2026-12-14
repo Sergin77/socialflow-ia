@@ -20,30 +20,53 @@
   /* =====================================================
      1. ESTRATEGISTA IA (7 / 15 / 30 DIAS)
      ===================================================== */
-  function buildLocalStrategy(biz, horizon, goal, notes) {
+  const WEEK_ANGLES = [
+    [
+      { format: "Feed", theme: "Apresentação real de {prod}", action: "Mostre foto real, diferencial e convite claro para {contact}.", effort: "15 min", materials: "1 foto real em boa luz", justification: "Gera clareza imediata para quem descobre seu perfil." },
+      { format: "Stories", theme: "Bastidores + Enquete rápida", action: "3 telas mostrando preparo/atendimento e enquete simples.", effort: "10 min", materials: "Celular + 2 clipes curtos", justification: "Estimula respostas diretas sem exigir produção complexa." },
+      { format: "Reels", theme: "Dica útil ou dúvida frequente", action: "Vídeo de até 25s respondendo dúvida comum em {city}.", effort: "20 min", materials: "Roteiro curto + áudio limpo", justification: "Constrói autoridade local e atrai novos seguidores." }
+    ],
+    [
+      { format: "Carrossel", theme: "Passo a passo: como funciona {prod}", action: "Explique em 4 slides o que esperar do atendimento e prazos reais.", effort: "20 min", materials: "3 fotos reais + texto curto", justification: "Reduz insegurança de clientes de primeira compra." },
+      { format: "Stories", theme: "Caixinha de dúvidas + Horários", action: "Abra caixinha sincera e informe disponibilidade real da semana.", effort: "10 min", materials: "Foto do espaço/equipe", justification: "Converte curiosidade em conversa no WhatsApp/DM." },
+      { format: "Feed", theme: "Prova real ou depoimento autorizado", action: "Compartilhe retorno real de cliente (com autorização) destacando {prod}.", effort: "15 min", materials: "Print autorizado ou foto do resultado", justification: "Reforça confiança social com base em fatos reais." }
+    ]
+  ];
+
+  let lastStrategyCtx = null;
+
+  function buildWeekActions(biz, weekNum, variantIdx) {
     const prod = (biz.catalog && biz.catalog[0] && biz.catalog[0].name) || "seu serviço principal";
+    const contact = biz.contact || "WhatsApp da bio";
+    const city = biz.city || "sua região";
+    const cap = Math.max(1, Math.min(3, biz.weeklyCapacity || 3));
+    const pool = WEEK_ANGLES[(weekNum + (variantIdx || 0)) % WEEK_ANGLES.length];
+    return pool.slice(0, cap).map(function (t, i) {
+      return {
+        week: weekNum,
+        day: "Semana " + weekNum + " · Ação " + (i + 1),
+        format: t.format,
+        theme: t.theme.replace(/\{prod\}/g, prod),
+        action: t.action.replace(/\{contact\}/g, contact).replace(/\{city\}/g, city).replace(/\{prod\}/g, prod),
+        effort: t.effort,
+        materials: t.materials,
+        justification: t.justification
+      };
+    });
+  }
+
+  function buildLocalStrategy(biz, horizon, goal, notes) {
     const cap = biz.weeklyCapacity || 3;
     const totalWeeks = horizon === "30" ? 4 : (horizon === "15" ? 2 : 1);
     const actions = [];
-    const templates = [
-      { format: "Feed", theme: "Apresentação real de " + prod, action: "Mostre foto real, diferencial e convite claro para " + (biz.contact || "WhatsApp da bio") + "." },
-      { format: "Stories", theme: "Bastidores + Enquete rápida", action: "3 telas mostrando o preparo/atendimento e uma enquete simples para gerar conversa." },
-      { format: "Reels", theme: "Dica útil ou dúvida frequente", action: "Vídeo de até 25s respondendo a principal dúvida dos clientes de " + (biz.city || "sua região") + "." }
-    ];
-    for (let w = 0; w < totalWeeks; w++) {
-      templates.forEach(function (t, i) {
-        actions.push({
-          day: (totalWeeks > 1 ? "Semana " + (w + 1) + " · " : "") + "Ação " + (i + 1),
-          format: t.format,
-          theme: t.theme,
-          action: t.action
-        });
-      });
+    for (let w = 1; w <= totalWeeks; w++) {
+      buildWeekActions(biz, w, 0).forEach(function (a) { actions.push(a); });
     }
+    lastStrategyCtx = { biz: biz, horizon: horizon, goal: goal, notes: notes, weekRevisions: {} };
     return {
       summary: "Plano realista de " + horizon + " dias focado em " + goal + " para " + biz.name + (notes ? " (" + notes + ")" : "") + ".",
       channels: "Instagram (Feed, Stories e Reels) + WhatsApp para atendimento direto.",
-      frequency: cap + " publicações por semana (horários são sugestões de referência, não garantias).",
+      frequency: cap + " publicações por semana (respeitando sua capacidade operacional).",
       kpis: "Contatos no DM/WhatsApp, cliques no link e respostas nos Stories.",
       actions: actions
     };
@@ -55,9 +78,19 @@
     const out = A.$("#strategy-output");
     const tag = A.$("#strategy-tag");
     if (!box || !out) return;
-    if (tag) tag.textContent = isAI ? "✨ Plano gerado por IA · editável" : "Plano demonstrativo · sem IA";
+    if (tag) tag.textContent = isAI ? "✨ Plano gerado por IA · revisão por semana disponível" : "Plano demonstrativo · revisão por semana disponível";
 
     const actions = Array.isArray(data.actions) ? data.actions : [];
+    const weeksMap = {};
+    actions.forEach(function (a) {
+      const m = String(a.day || "").match(/Semana\s*(\d+)/i);
+      const w = a.week || (m ? Number(m[1]) : 1);
+      a.week = w;
+      if (!weeksMap[w]) weeksMap[w] = [];
+      weeksMap[w].push(a);
+    });
+    const weekNums = Object.keys(weeksMap).map(Number).sort(function (a, b) { return a - b; });
+
     out.innerHTML =
       '<div class="strategy-box"><strong>Resumo:</strong> ' + A.escapeHtml(data.summary || "") + "</div>" +
       '<div class="opp-metrics" style="margin-bottom:14px;">' +
@@ -65,23 +98,58 @@
         '<div class="opp-box" style="text-align:left;"><span class="result-label">Frequência</span><p class="small" style="margin:4px 0 0;">' + A.escapeHtml(data.frequency || "") + "</p></div>" +
         '<div class="opp-box" style="text-align:left;"><span class="result-label">Indicadores</span><p class="small" style="margin:4px 0 0;">' + A.escapeHtml(data.kpis || "") + "</p></div>" +
       "</div>" +
-      '<div class="item-list">' +
-        actions.map(function (a) {
-          return (
-            '<div class="catalog-row">' +
-              '<div>' +
-                '<span class="tag tag-blue" style="margin-right:6px;">' + A.escapeHtml(a.day || "") + "</span>" +
-                '<span class="tag">' + A.escapeHtml(a.format || "Post") + "</span>" +
-                '<p style="font-weight:700;margin:6px 0 2px;">' + A.escapeHtml(a.theme || "") + "</p>" +
-                '<p class="small muted" style="margin:0;">' + A.escapeHtml(a.action || "") + "</p>" +
-              "</div>" +
-            "</div>"
-          );
-        }).join("") +
-      "</div>";
+      weekNums.map(function (w) {
+        return (
+          '<div class="card" style="padding:12px 14px;margin-bottom:12px;">' +
+            '<div class="card-header" style="margin-bottom:10px;">' +
+              '<strong>Semana ' + w + '</strong>' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-strat-revise-week="' + w + '">🔄 Revisar só Semana ' + w + '</button>' +
+            '</div>' +
+            '<div class="item-list">' +
+              weeksMap[w].map(function (a) {
+                return (
+                  '<div class="catalog-row">' +
+                    '<div>' +
+                      '<span class="tag tag-blue" style="margin-right:6px;">' + A.escapeHtml(a.day || "") + "</span>" +
+                      '<span class="tag">' + A.escapeHtml(a.format || "Post") + "</span>" +
+                      (a.effort ? ' <span class="tag">⏱️ ' + A.escapeHtml(a.effort) + '</span>' : '') +
+                      '<p style="font-weight:700;margin:6px 0 2px;">' + A.escapeHtml(a.theme || "") + "</p>" +
+                      '<p class="small muted" style="margin:0;">' + A.escapeHtml(a.action || "") + "</p>" +
+                      (a.materials || a.justification
+                        ? '<p class="small muted" style="margin:4px 0 0;">' +
+                            (a.materials ? '<strong>Materiais:</strong> ' + A.escapeHtml(a.materials) + ' · ' : '') +
+                            (a.justification ? '<strong>Por quê:</strong> ' + A.escapeHtml(a.justification) : '') +
+                          '</p>'
+                        : '') +
+                    "</div>" +
+                  "</div>"
+                );
+              }).join("") +
+            "</div>" +
+          "</div>"
+        );
+      }).join("");
 
     box.classList.remove("hidden");
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  if (A.$("#strategy-output")) {
+    A.$("#strategy-output").addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-strat-revise-week]");
+      if (!btn || !lastStrategy) return;
+      const w = Number(btn.dataset.stratReviseWeek);
+      const biz = SFStore.getBusiness();
+      if (!biz) return;
+      if (!lastStrategyCtx) lastStrategyCtx = { biz: biz, weekRevisions: {} };
+      const rev = (lastStrategyCtx.weekRevisions[w] || 0) + 1;
+      lastStrategyCtx.weekRevisions[w] = rev;
+      const newWeekItems = buildWeekActions(biz, w, rev);
+      const preserved = (lastStrategy.actions || []).filter(function (a) { return Number(a.week) !== w; });
+      lastStrategy.actions = preserved.concat(newWeekItems).sort(function (a, b) { return (a.week || 1) - (b.week || 1); });
+      renderStrategy(lastStrategy, false);
+      A.toast("Semana " + w + " revisada — as demais semanas foram preservadas intactas!", "success");
+    });
   }
 
   async function onStrategySubmit(e) {
