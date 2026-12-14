@@ -3068,3 +3068,25 @@ body.ux-beginner .nav-item[data-view="ofertas"] {
     width: 100% !important;
   }
 }
+
+/* Ajuste fino da topbar no mobile (evita corte horizontal em 390px) */
+@media (max-width: 768px) {
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 58px;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .topbar h1 {
+    font-size: 1rem;
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+  .topbar .business-chip,
+  .topbar .mode-badge {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
