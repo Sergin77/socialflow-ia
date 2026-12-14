@@ -124,6 +124,9 @@ const SFStudio = (function () {
       const badgeLabel = it.status === "done"
         ? "Salvo no Calendário"
         : (it.status === "running" ? "Gerando…" : (it.status === "error" ? "Erro (retomável)" : "Pendente"));
+      const regenBtn = (it.status === "done" && !batchState.running)
+        ? '<button type="button" class="btn btn-ghost btn-sm" data-batch-regen="' + idx + '" style="margin-top:6px;">🔄 Regenerar só este item</button>'
+        : "";
       return (
         '<div class="item-card">' +
           '<div class="item-card-top">' +
@@ -131,6 +134,7 @@ const SFStudio = (function () {
             '<span class="tag ' + badgeClass + '">' + badgeLabel + '</span>' +
           '</div>' +
           '<p class="small muted" style="margin:4px 0 0;">Formato: ' + A.escapeHtml(it.format) + (it.generatedTitle ? ' · ' + A.escapeHtml(it.generatedTitle) : '') + '</p>' +
+          regenBtn +
         '</div>'
       );
     }).join("");
@@ -279,6 +283,33 @@ const SFStudio = (function () {
     });
   }
 
+  if (A.$("#batch-items-list")) {
+    A.$("#batch-items-list").addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-batch-regen]");
+      if (!btn || batchState.running) return;
+      const idx = Number(btn.dataset.batchRegen);
+      const item = batchState.items[idx];
+      const biz = SFStore.getBusiness();
+      if (!item || !biz || !batchState.config) return;
+      const altAngle = BATCH_ANGLES[(idx + 3) % BATCH_ANGLES.length];
+      item.angle = altAngle.label;
+      item.prompt = altAngle.prompt;
+      const fresh = buildLocalBatchPost(biz, batchState.config, item);
+      if (item.savedId && SFStore.updatePost) {
+        const existing = SFStore.getPost(item.savedId);
+        if (existing && existing.status === "aprovado") {
+          A.toast("Este item já está APROVADO e foi preservado. Crie um novo rascunho se quiser outra versão.", "error");
+          return;
+        }
+        SFStore.updatePost(item.savedId, { title: fresh.title, caption: fresh.caption, cta: fresh.cta });
+      }
+      item.generatedTitle = fresh.title;
+      renderBatchProgress();
+      A.refresh();
+      A.toast("Item #" + (idx + 1) + " regenerado sem alterar os demais itens do lote!", "success");
+    });
+  }
+
   /* =====================================================
      3. TELEPROMPTER PARA GRAVAÇÃO (ITEM 12)
      ===================================================== */
@@ -298,8 +329,14 @@ const SFStudio = (function () {
   let tpRaf = null;
   let tpLastTs = 0;
 
+  let tpCountdownTimer = null;
+
   function stopTeleprompterScroll() {
     tpPlaying = false;
+    if (tpCountdownTimer) {
+      clearInterval(tpCountdownTimer);
+      tpCountdownTimer = null;
+    }
     if (tpRaf) {
       cancelAnimationFrame(tpRaf);
       tpRaf = null;
@@ -339,13 +376,24 @@ const SFStudio = (function () {
 
   if (tpPlayBtn) {
     tpPlayBtn.addEventListener("click", function () {
-      if (tpPlaying) {
+      if (tpPlaying || tpCountdownTimer) {
         stopTeleprompterScroll();
       } else {
-        tpPlaying = true;
-        tpLastTs = 0;
-        tpPlayBtn.textContent = "⏸ Pausar";
-        tpRaf = requestAnimationFrame(stepTeleprompter);
+        let sec = 3;
+        tpPlayBtn.textContent = "⏱️ Iniciando em " + sec + "…";
+        tpCountdownTimer = setInterval(function () {
+          sec -= 1;
+          if (sec > 0) {
+            tpPlayBtn.textContent = "⏱️ Iniciando em " + sec + "…";
+          } else {
+            clearInterval(tpCountdownTimer);
+            tpCountdownTimer = null;
+            tpPlaying = true;
+            tpLastTs = 0;
+            tpPlayBtn.textContent = "⏸ Pausar";
+            tpRaf = requestAnimationFrame(stepTeleprompter);
+          }
+        }, 700);
       }
     });
   }
@@ -442,6 +490,23 @@ const SFStudio = (function () {
     reader.readAsDataURL(file);
   }
 
+  const MEDIA_SYNONYMS = {
+    logo: ["marca", "logotipo", "identidade", "simbolo"],
+    marca: ["logo", "logotipo", "identidade"],
+    foto: ["imagem", "produto", "vitrine", "retrato"],
+    produto: ["foto", "item", "vitrine", "cardapio"],
+    promo: ["oferta", "desconto", "campanha", "promocao"],
+    oferta: ["promo", "desconto", "promocao"]
+  };
+
+  function expandMediaQuery(q) {
+    const terms = [q];
+    Object.keys(MEDIA_SYNONYMS).forEach(function (k) {
+      if (q.includes(k)) terms.push.apply(terms, MEDIA_SYNONYMS[k]);
+    });
+    return terms;
+  }
+
   function renderMediaLibrary() {
     const grid = A.$("#media-grid");
     const countEl = A.$("#media-count");
@@ -449,12 +514,14 @@ const SFStudio = (function () {
 
     const query = (A.$("#media-search") ? A.$("#media-search").value : "").trim().toLowerCase();
     const all = loadMediaItems();
+    const expanded = query ? expandMediaQuery(query) : [];
     const filtered = !query ? all : all.filter(function (it) {
-      return (it.title || "").toLowerCase().includes(query) ||
-        (it.tags || "").toLowerCase().includes(query);
+      const hay = ((it.title || "") + " " + (it.tags || "")).toLowerCase();
+      return expanded.some(function (t) { return hay.includes(t); });
     });
 
-    if (countEl) countEl.textContent = all.length + (all.length === 1 ? " arquivo" : " arquivos");
+    const totalKB = Math.round(JSON.stringify(all).length / 1024);
+    if (countEl) countEl.textContent = all.length + (all.length === 1 ? " arquivo" : " arquivos") + " · ~" + totalKB + " KB locais";
 
     if (!filtered.length) {
       grid.innerHTML =
