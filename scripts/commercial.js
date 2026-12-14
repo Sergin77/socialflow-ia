@@ -559,6 +559,8 @@ const SFCommercial = (function () {
                 imgReport.notes.map(function (n) { return '<li>' + A.escapeHtml(n) + '</li>'; }).join("") +
               '</ul>' +
             '</div>';
+        } else {
+          imgHtml = '<p class="small muted" style="margin-top:8px;">ℹ️ <strong>Imagem não enviada:</strong> análise visual de contraste/proporção não realizada.</p>';
         }
 
         if (A.$("#an-score-tag")) A.$("#an-score-tag").textContent = score + " / 100 (qualidade estrutural)";
