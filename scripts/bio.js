@@ -20,10 +20,11 @@
     });
     const name = (biz && biz.name) || "Seu Negócio";
     const segment = (nicheObj && nicheObj.label) || "Negócio local";
-    const diff = opts.differential || "Atendimento caprichado e sob medida";
+    const diff = (opts.differential || "Atendimento caprichado e sob medida").replace(/(resultado garantido|100% garantido|milagre)/gi, "").trim();
     const city = opts.city;
     const cta = opts.cta || "Chame no link abaixo";
-    const limit = opts.channel === "whatsapp" ? 250 : 150;
+    const CHANNEL_LIMITS = { instagram: 150, tiktok: 80, whatsapp: 139 };
+    const limit = CHANNEL_LIMITS[opts.channel] || 150;
 
     if (opts.channel === "whatsapp") {
       return [
