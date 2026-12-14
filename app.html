@@ -40,6 +40,7 @@
       <li><button class="nav-item" data-view="ofertas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>Criador de Ofertas</button></li>
       <li><button class="nav-item" data-view="reels"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 16 12 10 15 10 9"/></svg></span>Ideias para Reels</button></li>
       <li><button class="nav-item" data-view="card"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>Criar Card</button></li>
+      <li><button class="nav-item" data-view="lote"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></span>Lote e Mídia</button></li>
       <li><button class="nav-item" data-view="bio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Gerador de Bio</button></li>
       <li class="nav-section-label">Organização</li>
       <li><button class="nav-item" data-view="calendario"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>Calendário</button></li>
@@ -1095,7 +1096,8 @@
                 <button type="button" class="tab active" data-layout="normal">Card com Logo</button>
                 <button type="button" class="tab" data-layout="product">Ficha de Produto</button>
                 <button type="button" class="tab" data-layout="before-after">Antes e Depois</button>
-                <button type="button" class="tab" data-layout="carousel">Carrossel (3 slides)</button>
+                <button type="button" class="tab" data-layout="carousel">Carrossel (3–6 slides)</button>
+                <button type="button" class="tab" data-layout="stories-seq">Sequência Stories (5 telas)</button>
               </div>
               <input type="hidden" id="card-layout" value="normal">
             </div>
@@ -1104,14 +1106,34 @@
               <input id="card-badge" maxlength="32" placeholder="Ex.: Encomenda 24h · R$ 95">
             </div>
             <div id="card-carousel-fields" class="hidden" style="display: grid; gap: 10px;">
-              <div class="tabs" id="card-slide-tabs" style="margin-bottom: 0;">
-                <button type="button" class="tab active" data-slide="0">Slide 1 (Capa)</button>
-                <button type="button" class="tab" data-slide="1">Slide 2 (Conteúdo)</button>
-                <button type="button" class="tab" data-slide="2">Slide 3 (CTA)</button>
+              <div class="carousel-builder-bar">
+                <div class="tabs" id="card-slide-tabs" style="margin-bottom: 0; flex-wrap: wrap;"></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="slide-add-btn">+ Slide</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="slide-up-btn" title="Mover antes">←</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="slide-down-btn" title="Mover depois">→</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="slide-del-btn" title="Remover slide">✕</button>
+                </div>
               </div>
-              <input id="card-slide-2" maxlength="110" placeholder="Texto do Slide 2 (ex.: Dica ou diferencial principal)">
-              <input id="card-slide-3" maxlength="110" placeholder="Texto do Slide 3 (ex.: Chame no WhatsApp da bio)">
-              <button type="button" class="btn btn-secondary btn-sm" id="card-download-all">⬇️ Baixar os 3 slides (.png)</button>
+              <input id="card-slide-text" maxlength="120" placeholder="Texto do slide selecionado">
+              <input id="card-slide-sticker" maxlength="80" placeholder="Sugestão de sticker manual (ex.: Enquete, Link na bio) — opcional">
+              <button type="button" class="btn btn-secondary btn-sm" id="card-download-all">⬇️ Baixar todos os slides em ordem (.png)</button>
+            </div>
+            <!-- 09. Fotografia de produtos (ajustes locais preservando original) -->
+            <div id="card-photo-adjust" class="photo-adjust-box hidden">
+              <div class="result-block-head" style="margin-bottom:8px;">
+                <strong style="font-size:0.82rem;">Ajustes locais da foto (original preservado)</strong>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-ghost btn-sm" id="photo-compare-btn">Ver original</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="photo-reset-btn">Resetar</button>
+                </div>
+              </div>
+              <div class="photo-sliders">
+                <label>Brilho <input type="range" id="photo-bright" min="70" max="135" value="100"></label>
+                <label>Contraste <input type="range" id="photo-contrast" min="75" max="140" value="100"></label>
+                <label>Saturação <input type="range" id="photo-sat" min="60" max="145" value="100"></label>
+                <label>Zoom <input type="range" id="photo-zoom" min="100" max="150" value="100"></label>
+              </div>
             </div>
             <div class="field">
               <label for="card-logo">Logo da sua marca (opcional · salva no aparelho)</label>
@@ -1215,6 +1237,121 @@
       </div>
 
       <div class="item-list" id="replies-list"></div>
+    </section>
+
+    <!-- ========== TELA: PRODUÇÃO EM LOTE & BIBLIOTECA DE MÍDIA (10 e 13) ========== -->
+    <section class="view" id="view-lote" data-title="Produção em Lote & Biblioteca de Mídia">
+      <p class="view-intro">Crie vários posts de uma vez para 7, 15 ou 30 dias com controle de progresso, ou gerencie as fotos e logos desta empresa.</p>
+
+      <div class="tabs" role="tablist" aria-label="Abas do estúdio em lote">
+        <button type="button" class="tab active" data-studio-tab="batch">⚡ Produção em Lote (7/15/30d)</button>
+        <button type="button" class="tab" data-studio-tab="media">🖼️ Biblioteca de Mídia</button>
+      </div>
+
+      <!-- Painel 10: Produção em Lote -->
+      <div id="studio-panel-batch">
+        <form class="card" id="batch-form" novalidate>
+          <div class="card-header">
+            <h2>Gerar lote de conteúdo</h2>
+            <span class="tag tag-blue">Salva como rascunho no Calendário</span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="batch-horizon">Horizonte de planejamento</label>
+              <select id="batch-horizon">
+                <option value="7">7 dias (1 semana)</option>
+                <option value="15">15 dias (quinzena)</option>
+                <option value="30">30 dias (mês completo)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="batch-count">Limite de posts neste lote</label>
+              <select id="batch-count">
+                <option value="3">3 posts (rápido)</option>
+                <option value="5" selected>5 posts (equilibrado)</option>
+                <option value="7">7 posts (semana cheia)</option>
+                <option value="10">10 posts (quinzena)</option>
+                <option value="12">12 posts (máximo por lote)</option>
+              </select>
+              <span class="field-hint">Limite controlado para respeitar sua cota de IA e evitar duplicações.</span>
+            </div>
+            <div class="field">
+              <label for="batch-product">Produto, serviço ou tema foco *</label>
+              <input id="batch-product" maxlength="80" placeholder="Ex.: Promoção de corte + hidratação, Kit café da manhã…">
+              <span class="field-error" data-error-for="batch-product"></span>
+            </div>
+            <div class="field">
+              <label for="batch-goal">Objetivo principal</label>
+              <select id="batch-goal">
+                <option value="vender">Atrair clientes e vender</option>
+                <option value="engajar">Gerar engajamento e comentários</option>
+                <option value="autoridade">Mostrar autoridade e bastidores</option>
+                <option value="promocao">Divulgar oferta ou novidade</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="batch-start-btn">⚡ Iniciar lote</button>
+            <button type="button" class="btn btn-secondary hidden" id="batch-cancel-btn">⏹️ Cancelar</button>
+            <button type="button" class="btn btn-secondary hidden" id="batch-resume-btn">🔄 Retomar pendentes</button>
+          </div>
+        </form>
+
+        <div class="card hidden" id="batch-progress-card">
+          <div class="card-header">
+            <h2 id="batch-status-title">Progresso do lote</h2>
+            <span class="tag" id="batch-progress-tag">0 / 0</span>
+          </div>
+          <div class="progress" style="margin-bottom: 14px;"><div class="progress-bar" id="batch-progress-bar" style="width:0%"></div></div>
+          <div class="item-list" id="batch-items-list"></div>
+          <div class="form-actions" style="margin-top: 14px;">
+            <button type="button" class="btn btn-primary btn-sm" data-goto="calendario">📅 Ver itens no Calendário</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel 13: Biblioteca de Mídia -->
+      <div id="studio-panel-media" class="hidden">
+        <form class="card" id="media-upload-form" novalidate>
+          <div class="card-header">
+            <h2>Adicionar imagem ou logo da empresa</h2>
+            <span class="tag">Isolada por empresa · até 2 MB</span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="media-file">Arquivo de imagem (PNG, JPG ou WebP) *</label>
+              <input type="file" id="media-file" accept="image/png,image/jpeg,image/webp">
+            </div>
+            <div class="field">
+              <label for="media-title">Nome / descrição curta *</label>
+              <input id="media-title" maxlength="60" placeholder="Ex.: Bolo red velvet vitrine, Logo oficial">
+            </div>
+            <div class="field">
+              <label for="media-tags">Tags ou campanha (separadas por vírgula)</label>
+              <input id="media-tags" maxlength="80" placeholder="Ex.: produto, natal, logo, vitrine">
+            </div>
+          </div>
+          <label class="checkbox-field" for="media-rights" style="margin-top: 10px;">
+            <input type="checkbox" id="media-rights">
+            <span>Confirmo que possuo direitos ou autorização de uso desta imagem para fins comerciais.</span>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 Salvar na Biblioteca</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Mídias salvas desta empresa</h2>
+            <span class="small muted" id="media-count">0 arquivos</span>
+          </div>
+          <div class="toolbar" style="margin-bottom: 14px;">
+            <input type="search" id="media-search" placeholder="🔍 Filtrar por nome ou tag…" aria-label="Filtrar biblioteca de mídia">
+          </div>
+          <div class="media-grid" id="media-grid"></div>
+        </div>
+      </div>
     </section>
 
     <!-- ========== TELA: CALENDÁRIO ========== -->
@@ -1505,6 +1642,30 @@
   </form>
 </div>
 
+<!-- ========== MODAL: TELEPROMPTER PARA GRAVAÇÃO (12) ========== -->
+<div class="modal-backdrop hidden" id="teleprompter-modal" role="dialog" aria-modal="true" aria-labelledby="tp-title">
+  <div class="modal teleprompter-modal-box">
+    <div class="modal-header">
+      <h2 id="tp-title">📺 Teleprompter</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="tp-close" aria-label="Fechar teleprompter">✕</button>
+    </div>
+
+    <div class="teleprompter-controls">
+      <button type="button" class="btn btn-primary btn-sm" id="tp-play">▶ Iniciar rolagem</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="tp-reset">↺ Topo</button>
+      <label class="tp-ctrl">Velocidade <input type="range" id="tp-speed" min="10" max="120" value="38"></label>
+      <label class="tp-ctrl">Fonte <input type="range" id="tp-size" min="20" max="46" value="30"></label>
+      <button type="button" class="btn btn-secondary btn-sm" id="tp-mirror">🪞 Espelhar</button>
+    </div>
+
+    <div class="teleprompter-stage" id="tp-stage" tabindex="0">
+      <div class="teleprompter-guide" aria-hidden="true"></div>
+      <div class="teleprompter-text" id="tp-text"></div>
+    </div>
+    <p class="small muted" style="margin-top:8px;">Funciona 100% no navegador (inclusive no celular), sem pedir acesso à câmera ou microfone.</p>
+  </div>
+</div>
+
 <!-- Mensagens rápidas aparecem aqui -->
 <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
@@ -1528,6 +1689,7 @@
 <script src="scripts/calendar.js"></script>
 <script src="scripts/history.js"></script>
 <script src="scripts/cardmaker.js"></script>
+<script src="scripts/studio.js"></script>
 <script src="scripts/bio.js"></script>
 <script src="scripts/replies.js"></script>
 <script src="scripts/effects.js"></script>
