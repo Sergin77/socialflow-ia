@@ -198,6 +198,30 @@ const SFExperience = (function () {
   /* =====================================================
      04. MEMÓRIA EVOLUTIVA (ISOLADA POR EMPRESA)
      ===================================================== */
+  function normalizeMemoryNote(item) {
+    if (typeof item === "string") {
+      return { text: item, source: "Registro anterior", updatedAt: "", confirmed: true };
+    }
+    if (item && typeof item === "object") {
+      return {
+        text: String(item.text || "").trim(),
+        source: String(item.source || "Cadastro manual"),
+        updatedAt: String(item.updatedAt || ""),
+        confirmed: item.confirmed !== false
+      };
+    }
+    return null;
+  }
+
+  function formatMemDate(iso) {
+    if (!iso) return "sem data";
+    try {
+      return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    } catch (e) {
+      return iso.slice(0, 10);
+    }
+  }
+
   function renderMemoryPanel() {
     const listEl = A.$("#memory-notes-list");
     const toggleEl = A.$("#memory-enabled-toggle");
@@ -210,14 +234,18 @@ const SFExperience = (function () {
     const mem = biz.memory || { enabled: true, notes: [] };
     if (toggleEl) toggleEl.checked = mem.enabled !== false;
 
-    if (!mem.notes || !mem.notes.length) {
-      listEl.innerHTML = '<div class="empty-state">Nenhuma preferência registrada para esta empresa ainda.</div>';
+    const normalized = (mem.notes || []).map(normalizeMemoryNote).filter(function (n) { return n && n.text && n.confirmed; });
+    if (!normalized.length) {
+      listEl.innerHTML = '<div class="empty-state">Nenhuma preferência confirmada para esta empresa ainda. Hipóteses da IA nunca são aprendidas automaticamente.</div>';
       return;
     }
-    listEl.innerHTML = mem.notes.map(function (note, idx) {
+    listEl.innerHTML = normalized.map(function (note, idx) {
       return (
         '<div class="catalog-row">' +
-          '<span>' + A.escapeHtml(note) + "</span>" +
+          '<div>' +
+            '<span>' + A.escapeHtml(note.text) + "</span>" +
+            '<div class="small muted" style="margin-top:3px;">Origem: ' + A.escapeHtml(note.source) + ' · Atualizado: ' + A.escapeHtml(formatMemDate(note.updatedAt)) + '</div>' +
+          '</div>' +
           '<button type="button" class="btn btn-ghost btn-sm" data-mem-del="' + idx + '">Excluir</button>' +
         "</div>"
       );
@@ -381,7 +409,12 @@ const SFExperience = (function () {
       if (val.length < 3) { A.toast("Escreva uma preferência (mín. 3 caracteres).", "error"); return; }
       const mem = biz.memory || { enabled: true, notes: [] };
       mem.notes = (mem.notes || []).slice(0, 14);
-      mem.notes.push(val);
+      mem.notes.push({
+        text: val,
+        source: "Cadastro manual (confirmado)",
+        updatedAt: new Date().toISOString(),
+        confirmed: true
+      });
       SFStore.saveBusinessExtras(biz.id, { memory: mem });
       inp.value = "";
       renderMemoryPanel();
