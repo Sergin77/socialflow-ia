@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SocialFlow AI — Seu marketing, no fluxo certo.</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#715CF5">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23715CF5'/%3E%3Cstop offset='100%25' stop-color='%2345B8F5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-size='18' font-weight='bold' fill='%23fff'%3E%E2%89%8B%3C/text%3E%3C/svg%3E">
   <meta name="description" content="Crie legendas sob medida com IA, roteiros de Reels, cards em PNG e calendários editoriais para o seu pequeno negócio.">
 
@@ -359,6 +361,64 @@
       </div>
     </section>
 
+    <!-- ===================== ATUALIZAÇÕES & FEEDBACK ===================== -->
+    <section class="section" id="novidades">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge">Evolução 360°</span>
+          <h2>Registro de atualizações e feedback</h2>
+          <p class="lead">Acompanhe o que já está ativo no SocialFlow AI e envie sugestões com transparência.</p>
+        </div>
+
+        <div class="changelog-grid">
+          <article class="card spot-card">
+            <span class="tag tag-blue">Experiência 2.0</span>
+            <h3 style="margin:8px 0 6px;">Onboarding, Modo Iniciante e Memória</h3>
+            <p class="small muted">Entrevista guiada em 3 passos, alternador de densidade (Iniciante × Profissional), Central de Comando, Memória evolutiva por empresa, prevenção de repetição e revisão automática de preços/promessas.</p>
+          </article>
+          <article class="card spot-card">
+            <span class="tag tag-blue">Estúdio 2.5</span>
+            <h3 style="margin:8px 0 6px;">Carrosséis, Stories 5 telas, Lote e Teleprompter</h3>
+            <p class="small muted">Carrosséis de 3–6 slides, fotografia local de produtos com comparativo Antes/Depois, sequências 9:16, produção em lote (7/15/30d), teleprompter local para Reels e biblioteca de mídia por empresa.</p>
+          </article>
+          <article class="card spot-card">
+            <span class="tag tag-blue">Comercial 3.0 & PWA</span>
+            <h3 style="margin:8px 0 6px;">Sazonalidade, Lançamentos, Anúncios e App instalável</h3>
+            <p class="small muted">Calendário sazonal filtrado por região/segmento, planejador de lançamentos em 4 fases, gerador de anúncios com fatos reais, analisador de texto + arte, pesquisa global (Ctrl+K), PDF limpo e PWA instalável.</p>
+          </article>
+        </div>
+
+        <form class="card spot-card" id="public-feedback-form" style="margin-top:20px;" novalidate>
+          <div class="card-header">
+            <h3>Envie sua sugestão para a próxima versão</h3>
+            <span class="tag">Consentimento explícito (LGPD)</span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="fb-topic">Assunto</label>
+              <select id="fb-topic">
+                <option value="Sugestão de recurso">Sugestão de recurso</option>
+                <option value="Melhoria visual ou de uso">Melhoria visual ou de uso</option>
+                <option value="Relato de erro">Relato de erro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fb-message">Sua mensagem *</label>
+              <input id="fb-message" maxlength="240" placeholder="Conte o que facilitaria seu dia a dia (não informe senhas ou dados pessoais)…">
+            </div>
+          </div>
+          <label class="checkbox-field" for="fb-consent" style="margin-top:10px;">
+            <input type="checkbox" id="fb-consent">
+            <span>Autorizo registrar esta sugestão localmente neste navegador para avaliação de melhorias do SocialFlow AI.</span>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Enviar feedback</button>
+            <span class="small muted" id="fb-status" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <!-- ===================== CHAMADA FINAL ===================== -->
     <section class="section">
       <div class="container">
@@ -391,5 +451,29 @@
 
   <script src="data/demo-content.js"></script>
   <script src="scripts/effects.js"></script>
+  <script>
+    (function () {
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
+      }
+      var form = document.getElementById("public-feedback-form");
+      if (!form) return;
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var msg = (document.getElementById("fb-message").value || "").trim();
+        var consent = document.getElementById("fb-consent").checked;
+        var status = document.getElementById("fb-status");
+        if (msg.length < 5) { status.textContent = "Escreva pelo menos 5 caracteres."; return; }
+        if (!consent) { status.textContent = "Marque a caixa de consentimento antes de enviar."; return; }
+        try {
+          var prev = JSON.parse(localStorage.getItem("socialflow_feedback_v1") || "[]");
+          prev.push({ topic: document.getElementById("fb-topic").value, message: msg, at: new Date().toISOString() });
+          localStorage.setItem("socialflow_feedback_v1", JSON.stringify(prev));
+        } catch (err) {}
+        form.reset();
+        status.textContent = "✅ Obrigado! Seu feedback foi registrado com consentimento.";
+      });
+    })();
+  </script>
 </body>
 </html>
