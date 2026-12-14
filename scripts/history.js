@@ -16,12 +16,14 @@
     const search = normalize(A.$("#hist-search").value.trim());
     const type = A.$("#hist-type").value;
     const status = A.$("#hist-status").value;
+    const favOnly = Boolean(A.$("#hist-fav-only") && A.$("#hist-fav-only").checked);
 
     const filtered = all.filter(function (p) {
       const matchesSearch = !search || normalize(p.title + " " + p.caption + " " + p.hashtags).includes(search);
       const matchesType = !type || p.content_type === type;
       const matchesStatus = !status || p.status === status;
-      return matchesSearch && matchesType && matchesStatus;
+      const matchesFav = !favOnly || (typeof SFQuality !== "undefined" && SFQuality.isFavorite(p.id));
+      return matchesSearch && matchesType && matchesStatus && matchesFav;
     });
 
     A.$("#hist-count").textContent = all.length
@@ -29,6 +31,10 @@
       : "";
 
     const list = A.$("#history-list");
+    if (A.isLoadingRemote && A.isLoadingRemote()) {
+      list.innerHTML = '<div class="empty-state">⏳ Carregando seus dados…</div>';
+      return;
+    }
     if (!all.length) {
       list.innerHTML =
         '<div class="empty-state">Nada salvo ainda.<br>' +
@@ -40,12 +46,26 @@
       list.innerHTML = '<div class="empty-state">Nenhum conteúdo encontrado com esses filtros.</div>';
       return;
     }
-    list.innerHTML = filtered.map(function (p) { return A.renderPostItem(p, { showDelete: true }); }).join("");
+    list.innerHTML = filtered.map(function (p) {
+      const isFav = typeof SFQuality !== "undefined" && SFQuality.isFavorite(p.id);
+      const favBtn = '<button type="button" class="btn btn-ghost btn-sm fav-toggle-btn' + (isFav ? ' is-fav' : '') + '" data-fav-post="' + A.escapeHtml(p.id) + '" title="Favoritar">' + (isFav ? '⭐ Favorito' : '☆ Favoritar') + '</button>';
+      return '<div class="hist-item-wrap">' + A.renderPostItem(p, { showDelete: true }) + '<div class="hist-fav-bar">' + favBtn + '</div></div>';
+    }).join("");
   }
 
   A.$("#hist-search").addEventListener("input", renderHistory);
   A.$("#hist-type").addEventListener("change", renderHistory);
   A.$("#hist-status").addEventListener("change", renderHistory);
+  if (A.$("#hist-fav-only")) A.$("#hist-fav-only").addEventListener("change", renderHistory);
+  if (A.$("#history-list")) {
+    A.$("#history-list").addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-fav-post]");
+      if (!btn || typeof SFQuality === "undefined") return;
+      const nowFav = SFQuality.toggleFavorite(btn.dataset.favPost);
+      renderHistory();
+      A.toast(nowFav ? "Adicionado aos favoritos!" : "Removido dos favoritos.", "success");
+    });
+  }
 
   A.onShow("historico", renderHistory);
 })();
