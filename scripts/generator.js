@@ -526,6 +526,7 @@ const SFGenerator = (function () {
           "</dl>" +
           '<div class="item-actions">' +
             '<button type="button" class="btn btn-secondary btn-sm" data-reel-action="copy" data-index="' + i + '">📋 Copiar</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-reel-action="teleprompter" data-index="' + i + '">📺 Teleprompter</button>' +
             '<button type="button" class="btn btn-primary btn-sm" data-reel-action="save" data-index="' + i + '">✏️ Editar e salvar</button>' +
           "</div>" +
         "</article>"
@@ -602,6 +603,11 @@ const SFGenerator = (function () {
     if (!reel) return;
 
     if (btn.dataset.reelAction === "copy") A.copyText(reelAsText(reel), btn);
+    if (btn.dataset.reelAction === "teleprompter") {
+      if (typeof SFStudio !== "undefined" && SFStudio.openTeleprompter) {
+        SFStudio.openTeleprompter(reel.title, reelAsText(reel));
+      }
+    }
     if (btn.dataset.reelAction === "save") {
       A.openPostModal({
         title: "Reels: " + reel.title,
