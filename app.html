@@ -68,6 +68,7 @@
       <button class="btn btn-secondary btn-sm menu-toggle" id="menu-toggle" aria-label="Abrir menu">☰</button>
       <h1 id="page-title">Dashboard</h1>
       <button type="button" class="btn btn-secondary btn-sm" id="theme-toggle" aria-label="Mudar para tema claro"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="6.34" y1="17.66" x2="4.93" y2="19.07"/><line x1="19.07" y1="4.93" x2="17.66" y2="6.34"/></svg></button>
+      <button type="button" class="btn btn-secondary btn-sm" id="ux-mode-toggle" title="Alternar densidade entre Modo Iniciante e Profissional">Modo: Profissional</button>
       <span class="mode-badge is-demo" id="mode-status-badge">● Modo demonstração</span>
       <span class="business-chip" id="business-chip">Nenhuma empresa cadastrada</span>
     </header>
@@ -89,6 +90,19 @@
     <!-- ========== TELA: DASHBOARD ========== -->
     <section class="view" id="view-dashboard" data-title="Dashboard">
       <p class="view-intro">Resumo do seu marketing nesta semana.</p>
+
+      <!-- Central de Comando (03) + Atalho Onboarding (01) -->
+      <div class="card spot-card command-card" id="dash-command-card">
+        <div class="card-header">
+          <h2>Central de comando</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="open-onboarding-btn">Entrevista guiada (Onboarding)</button>
+        </div>
+        <form id="command-form" class="command-bar" novalidate>
+          <input id="command-input" maxlength="260" placeholder="Diga o que você quer fazer hoje (ex.: 'aumentar encomendas de bolo na sexta' ou 'criar oferta de corte + barba')…">
+          <button type="submit" class="btn btn-primary btn-sm">Montar plano →</button>
+        </form>
+        <div id="command-plan-output" class="hidden" style="margin-top: 12px;"></div>
+      </div>
 
       <!-- Barra guiada de 3 passos (P0) -->
       <div class="card spot-card" id="dash-guided-card">
@@ -393,6 +407,25 @@
           <button type="button" class="btn btn-primary btn-sm" id="brand-guide-save">Salvar nova versão do guia</button>
         </div>
         <div id="brand-guide-history" class="small muted" style="margin-top: 12px;"></div>
+      </div>
+
+      <!-- Memória Evolutiva por Empresa (04) -->
+      <div class="card spot-card" id="brand-memory-card">
+        <div class="card-header">
+          <h2>Memória evolutiva da empresa</h2>
+          <label class="checkbox-field" style="padding: 5px 10px; font-size: 0.78rem;">
+            <input type="checkbox" id="memory-enabled-toggle" checked>
+            <span>Aprendizado ativo</span>
+          </label>
+        </div>
+        <p class="small muted" style="margin-bottom: 12px;">
+          Registre preferências explícitas desta empresa (ex.: "sempre fechar com WhatsApp", "evitar gírias", "priorizar fotos reais"). Isolada por empresa e pode ser editada, excluída ou desativada a qualquer momento.
+        </p>
+        <div class="item-list" id="memory-notes-list" style="margin-bottom: 12px;"></div>
+        <div class="toolbar" style="margin-bottom: 0; grid-template-columns: 1fr auto;">
+          <input id="memory-note-input" maxlength="160" placeholder="Adicionar preferência ou aprendizado desta empresa…">
+          <button type="button" class="btn btn-primary btn-sm" id="memory-note-add">+ Salvar preferência</button>
+        </div>
       </div>
     </section>
 
@@ -1394,6 +1427,84 @@
   </form>
 </div>
 
+<!-- Modal de Onboarding Inteligente (01 — 3 etapas) -->
+<div class="modal-backdrop" id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onb-title">
+  <form class="modal" id="onboarding-form" novalidate>
+    <div class="card-header" style="margin-bottom: 12px;">
+      <h2 id="onb-title">Onboarding inteligente</h2>
+      <span class="tag tag-blue" id="onb-step-label">Etapa 1 de 3</span>
+    </div>
+    <p class="small muted" style="margin-bottom: 14px;">Responda em 1 minuto para personalizar recomendações e missões do seu negócio. Você pode pular ou editar depois.</p>
+
+    <div class="onb-step" data-onb-step="1">
+      <div class="form-grid" style="grid-template-columns: 1fr;">
+        <div class="field">
+          <label for="onb-goal">Qual seu principal objetivo nas redes hoje?</label>
+          <select id="onb-goal">
+            <option value="Atrair novos clientes do bairro">Atrair novos clientes do bairro</option>
+            <option value="Preencher horários ou receber encomendas">Preencher horários ou receber encomendas</option>
+            <option value="Construir confiança e autoridade">Construir confiança e autoridade</option>
+            <option value="Manter constância sem perder tempo">Manter constância sem perder tempo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="onb-pain">Qual sua maior dificuldade hoje?</label>
+          <input id="onb-pain" maxlength="120" placeholder="Ex.: falta de tempo, não saber o que postar, vergonha de gravar vídeo">
+        </div>
+      </div>
+    </div>
+
+    <div class="onb-step hidden" data-onb-step="2">
+      <div class="form-grid" style="grid-template-columns: 1fr;">
+        <div class="field">
+          <label for="onb-channel">Canal principal de divulgação</label>
+          <select id="onb-channel">
+            <option value="Instagram">Instagram</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Facebook">Facebook</option>
+            <option value="TikTok">TikTok</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="onb-capacity">Quantos posts por semana você consegue manter com calma?</label>
+          <input type="number" id="onb-capacity" min="1" max="14" value="3">
+        </div>
+      </div>
+    </div>
+
+    <div class="onb-step hidden" data-onb-step="3">
+      <div class="form-grid" style="grid-template-columns: 1fr;">
+        <div class="field">
+          <label for="onb-experience">Seu nível de experiência com marketing</label>
+          <select id="onb-experience">
+            <option value="iniciante">Iniciante (quero interface mais simples)</option>
+            <option value="intermediario">Intermediário (já posto às vezes)</option>
+            <option value="avancado">Avançado (quero todas as ferramentas)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="onb-tone">Tom preferido da marca</label>
+          <select id="onb-tone">
+            <option value="profissional">Profissional e claro</option>
+            <option value="descontraido">Descontraído e próximo</option>
+            <option value="acolhedor">Acolhedor e humano</option>
+            <option value="direto">Direto para vendas</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions" style="justify-content: space-between;">
+      <button type="button" class="btn btn-ghost btn-sm" id="onb-skip">Pular por agora</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="onb-prev">← Voltar</button>
+        <button type="button" class="btn btn-primary btn-sm" id="onb-next">Próximo →</button>
+        <button type="submit" class="btn btn-primary btn-sm hidden" id="onb-finish">Concluir e aplicar</button>
+      </div>
+    </div>
+  </form>
+</div>
+
 <!-- Mensagens rápidas aparecem aqui -->
 <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
@@ -1413,6 +1524,7 @@
 <script src="scripts/intelligence.js"></script>
 <script src="scripts/expansion-b.js"></script>
 <script src="scripts/expansion-c.js"></script>
+<script src="scripts/experience.js"></script>
 <script src="scripts/calendar.js"></script>
 <script src="scripts/history.js"></script>
 <script src="scripts/cardmaker.js"></script>
