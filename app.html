@@ -31,6 +31,7 @@
       <li><button class="nav-item" data-view="equipe"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe de Agentes IA</button></li>
       <li><button class="nav-item" data-view="local"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>Marketing Local</button></li>
       <li><button class="nav-item" data-view="simulador"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></span>Simulador de Público</button></li>
+      <li><button class="nav-item" data-view="comercial"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>Central Comercial</button></li>
       <li class="nav-section-label">Criação</li>
       <li><button class="nav-item" data-view="dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>Dashboard</button></li>
       <li><button class="nav-item" data-view="legendas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg></span>Gerar legenda</button></li>
@@ -1239,6 +1240,226 @@
       <div class="item-list" id="replies-list"></div>
     </section>
 
+    <!-- ========== TELA: CENTRAL COMERCIAL 3.0 (07 e 14 a 18) ========== -->
+    <section class="view" id="view-comercial" data-title="Central Comercial 3.0">
+      <p class="view-intro">Sazonalidade filtrada, lançamentos em 4 fases, anúncios com fatos reais, analisador de posts + arte, engajamento ético e central de ideias.</p>
+
+      <div class="tabs commercial-tabs" role="tablist" aria-label="Ferramentas comerciais">
+        <button type="button" class="tab active" data-com-tab="sazonal">📅 Sazonalidade</button>
+        <button type="button" class="tab" data-com-tab="lancamento">🚀 Lançamentos</button>
+        <button type="button" class="tab" data-com-tab="anuncios">📣 Anúncios</button>
+        <button type="button" class="tab" data-com-tab="analisador">🔎 Analisador</button>
+        <button type="button" class="tab" data-com-tab="engajamento">💬 Engajamento</button>
+        <button type="button" class="tab" data-com-tab="ideias">💡 Central de Ideias</button>
+      </div>
+
+      <!-- 07: Inteligência Sazonal -->
+      <div id="com-panel-sazonal">
+        <div class="card">
+          <div class="card-header">
+            <h2>Inteligência sazonal filtrada</h2>
+            <span class="tag tag-blue">Fonte: Calendário Comercial BR 2026</span>
+          </div>
+          <div class="form-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="field">
+              <label for="saz-region">Região</label>
+              <select id="saz-region">
+                <option value="br">Brasil (Nacional)</option>
+                <option value="sudeste">Sudeste</option>
+                <option value="sul">Sul</option>
+                <option value="nordeste">Nordeste</option>
+                <option value="norte">Norte</option>
+                <option value="centro-oeste">Centro-Oeste</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="saz-ahead">Antecipação de preparo</label>
+              <select id="saz-ahead">
+                <option value="7">7 dias antes</option>
+                <option value="15" selected>15 dias antes</option>
+                <option value="30">30 dias antes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="saz-filter">Filtrar por segmento</label>
+              <select id="saz-filter">
+                <option value="active">Relevantes para minha empresa</option>
+                <option value="all">Todas as datas comerciais</option>
+              </select>
+            </div>
+          </div>
+          <p class="small muted" style="margin-top:8px;">* Verifique feriados municipais/estaduais da sua cidade antes de agendar campanhas.</p>
+          <div class="item-list" id="saz-list" style="margin-top:14px;"></div>
+        </div>
+      </div>
+
+      <!-- 14: Planejador de Lançamentos (4 fases) -->
+      <div id="com-panel-lancamento" class="hidden">
+        <form class="card" id="launch-form" novalidate>
+          <div class="card-header">
+            <h2>Planejador de lançamentos (4 fases)</h2>
+            <span class="tag">Antecipação → Apresentação → Lançamento → Continuidade</span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="launch-name">Produto, serviço ou novidade *</label>
+              <input id="launch-name" maxlength="80" placeholder="Ex.: Novo cardápio de inverno, Pacote estética premium">
+              <span class="field-error" data-error-for="launch-name"></span>
+            </div>
+            <div class="field">
+              <label for="launch-date">Data prevista do lançamento *</label>
+              <input type="date" id="launch-date">
+              <span class="field-error" data-error-for="launch-date"></span>
+            </div>
+            <div class="field">
+              <label for="launch-offer">Diferencial ou condição real (opcional)</label>
+              <input id="launch-offer" maxlength="120" placeholder="Ex.: Primeiros 15 agendamentos com brinde especial">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">🚀 Montar plano em 4 fases</button>
+            <button type="button" class="btn btn-secondary hidden" id="launch-save-all">📅 Enviar todas as fases ao Calendário</button>
+          </div>
+        </form>
+        <div class="card hidden" id="launch-result">
+          <div class="card-header">
+            <h2>Cronograma do lançamento</h2>
+            <span class="tag tag-blue" id="launch-count-tag">8 ações</span>
+          </div>
+          <div class="launch-phases-grid" id="launch-output"></div>
+        </div>
+      </div>
+
+      <!-- 15: Gerador de Anúncios -->
+      <div id="com-panel-anuncios" class="hidden">
+        <div class="notice notice-warning" style="margin-bottom:14px;">
+          ⚠️ <strong>Revisão humana obrigatória:</strong> este módulo cria textos e conceitos criativos usando apenas dados reais da sua empresa. Ele <strong>não realiza compra automática de mídia</strong> nem promete retorno garantido.
+        </div>
+        <form class="card" id="ads-form" novalidate>
+          <div class="card-header">
+            <h2>Gerador de anúncios por canal</h2>
+            <span class="tag">Baseado nos fatos cadastrados</span>
+          </div>
+          <div id="ads-missing-warning" class="notice hidden" style="margin-bottom:12px;"></div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="ads-channel">Canal do anúncio</label>
+              <select id="ads-channel">
+                <option value="instagram">Instagram (Feed / Reels)</option>
+                <option value="facebook">Facebook (Feed Local)</option>
+                <option value="whatsapp">WhatsApp (Click-to-WhatsApp)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ads-product">Oferta ou produto principal *</label>
+              <input id="ads-product" maxlength="80" placeholder="Ex.: Avaliação gratuita, Combo família, Corte + Barba">
+              <span class="field-error" data-error-for="ads-product"></span>
+            </div>
+            <div class="field">
+              <label for="ads-price">Condição / preço real (opcional)</label>
+              <input id="ads-price" maxlength="60" placeholder="Ex.: A partir de R$ 79 ou sob consulta">
+            </div>
+            <div class="field">
+              <label for="ads-cta">Ação desejada</label>
+              <select id="ads-cta">
+                <option value="Chamar no WhatsApp">Chamar no WhatsApp</option>
+                <option value="Agendar horário">Agendar horário</option>
+                <option value="Conhecer a loja">Conhecer a loja</option>
+                <option value="Pedir orçamento">Pedir orçamento</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">📣 Gerar variações de anúncio</button>
+          </div>
+        </form>
+        <div class="card hidden" id="ads-result">
+          <div class="card-header">
+            <h2>Variações prontas para revisão</h2>
+            <span class="tag" id="ads-mode-tag">Pronto</span>
+          </div>
+          <div class="item-list" id="ads-output"></div>
+        </div>
+      </div>
+
+      <!-- 16: Analisador de Publicações (Texto + Arte/Imagem) -->
+      <div id="com-panel-analisador" class="hidden">
+        <form class="card" id="analyzer-form" novalidate>
+          <div class="card-header">
+            <h2>Analisador de publicação (texto + arte)</h2>
+            <span class="tag">100% local · sem métricas inventadas</span>
+          </div>
+          <div class="form-grid" style="grid-template-columns: 1fr;">
+            <div class="field">
+              <label for="an-text">Cole sua legenda ou roteiro *</label>
+              <textarea id="an-text" rows="5" placeholder="Cole aqui o texto do post antes de publicar…"></textarea>
+              <span class="field-error" data-error-for="an-text"></span>
+            </div>
+            <div class="field">
+              <label for="an-image">Enviar arte ou foto do post (opcional — analisa proporção, brilho e contraste localmente)</label>
+              <input type="file" id="an-image" accept="image/png,image/jpeg,image/webp">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">🔎 Analisar publicação</button>
+          </div>
+        </form>
+        <div class="card hidden" id="analyzer-result">
+          <div class="card-header">
+            <h2>Diagnóstico objetivo</h2>
+            <span class="tag tag-blue" id="an-score-tag">0 / 100</span>
+          </div>
+          <div id="an-output"></div>
+        </div>
+      </div>
+
+      <!-- 17: Estratégias de Engajamento -->
+      <div id="com-panel-engajamento" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>Estratégias de engajamento ético</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="eng-generate-btn">🔄 Gerar novas dinâmicas</button>
+          </div>
+          <p class="small muted" style="margin-bottom:12px;">Perguntas reais, enquetes, caixinhas de Stories e pautas educativas adaptadas ao seu segmento — sem spam nem engajamento artificial.</p>
+          <div class="item-list" id="eng-list"></div>
+        </div>
+      </div>
+
+      <!-- 18: Central de Ideias -->
+      <div id="com-panel-ideias" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>Central de Ideias</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="ideas-restore-btn">↺ Restaurar descartadas (<span id="ideas-discarded-count">0</span>)</button>
+          </div>
+          <div class="toolbar" style="margin-bottom:14px;">
+            <select id="ideas-channel" aria-label="Filtrar por canal">
+              <option value="">Todos os canais</option>
+              <option value="Instagram">Instagram</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Facebook">Facebook</option>
+            </select>
+            <select id="ideas-goal" aria-label="Filtrar por objetivo">
+              <option value="">Todos os objetivos</option>
+              <option value="vender">Vender</option>
+              <option value="engajar">Engajar</option>
+              <option value="autoridade">Autoridade</option>
+              <option value="promocao">Promoção</option>
+            </select>
+            <select id="ideas-format" aria-label="Filtrar por formato">
+              <option value="">Todos os formatos</option>
+              <option value="feed">Feed</option>
+              <option value="carrossel">Carrossel</option>
+              <option value="stories">Stories</option>
+              <option value="reels">Reels</option>
+            </select>
+          </div>
+          <div class="item-list" id="ideas-list"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ========== TELA: PRODUÇÃO EM LOTE & BIBLIOTECA DE MÍDIA (10 e 13) ========== -->
     <section class="view" id="view-lote" data-title="Produção em Lote & Biblioteca de Mídia">
       <p class="view-intro">Crie vários posts de uma vez para 7, 15 ou 30 dias com controle de progresso, ou gerencie as fotos e logos desta empresa.</p>
@@ -1690,6 +1911,7 @@
 <script src="scripts/history.js"></script>
 <script src="scripts/cardmaker.js"></script>
 <script src="scripts/studio.js"></script>
+<script src="scripts/commercial.js"></script>
 <script src="scripts/bio.js"></script>
 <script src="scripts/replies.js"></script>
 <script src="scripts/effects.js"></script>
