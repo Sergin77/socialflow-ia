@@ -3099,3 +3099,14 @@ body.ux-beginner .nav-item[data-view="ofertas"] {
   border: 1px dashed rgba(113, 92, 245, 0.45);
   background: rgba(113, 92, 245, 0.06);
 }
+
+/* Refinamento Etapa 4: Acessibilidade (foco visível por teclado) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}
