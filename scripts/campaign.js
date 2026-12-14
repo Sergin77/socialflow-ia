@@ -84,8 +84,17 @@
           (d.visual ? '<p class="small muted"><strong>Visual:</strong> ' + A.escapeHtml(d.visual) + "</p>" : "") +
           '<div class="item-actions">' +
             '<button type="button" class="btn btn-secondary btn-sm btn-copy-inline" data-copy-piece="' + p.key + '">Copiar peça</button>' +
-            '<button type="button" class="btn btn-primary btn-sm" data-edit-piece="' + p.key + '">Editar / Salvar</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-inline-edit="' + p.key + '">✏️ Ajustar texto</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-edit-piece="' + p.key + '">Salvar no Histórico</button>' +
           "</div>" +
+          '<div class="hidden" data-inline-box="' + p.key + '" style="margin-top:10px;border-top:1px solid var(--borda-sutil);padding-top:10px;">' +
+            '<label class="small muted">Editar somente o texto desta peça (as outras não serão alteradas):</label>' +
+            '<textarea rows="4" data-inline-text="' + p.key + '" style="width:100%;margin-top:4px;">' + A.escapeHtml(d.caption || "") + '</textarea>' +
+            '<div style="display:flex;gap:8px;margin-top:6px;">' +
+              '<button type="button" class="btn btn-primary btn-sm" data-inline-save="' + p.key + '">Aplicar só nesta peça</button>' +
+              '<button type="button" class="btn btn-ghost btn-sm" data-inline-cancel="' + p.key + '">Cancelar</button>' +
+            '</div>' +
+          '</div>' +
         "</article>"
       );
     }).join("") + checklistHtml;
@@ -187,6 +196,29 @@
   if (A.$("#campaign-schedule-all")) A.$("#campaign-schedule-all").addEventListener("click", scheduleAllPieces);
   if (A.$("#campaign-output")) {
     A.$("#campaign-output").addEventListener("click", function (e) {
+      const inlineToggle = e.target.closest("[data-inline-edit]");
+      if (inlineToggle) {
+        const box = A.$('[data-inline-box="' + inlineToggle.dataset.inlineEdit + '"]');
+        if (box) box.classList.toggle("hidden");
+        return;
+      }
+      const inlineCancel = e.target.closest("[data-inline-cancel]");
+      if (inlineCancel) {
+        const box = A.$('[data-inline-box="' + inlineCancel.dataset.inlineCancel + '"]');
+        if (box) box.classList.add("hidden");
+        return;
+      }
+      const inlineSave = e.target.closest("[data-inline-save]");
+      if (inlineSave && lastCampaign) {
+        const key = inlineSave.dataset.inlineSave;
+        const ta = A.$('[data-inline-text="' + key + '"]');
+        if (ta && lastCampaign[key]) {
+          lastCampaign[key].caption = ta.value.trim();
+          renderCampaign(lastCampaign, false);
+          A.toast("Peça '" + key.toUpperCase() + "' atualizada sem alterar as demais!", "success");
+        }
+        return;
+      }
       const editBtn = e.target.closest("[data-edit-piece]");
       if (editBtn && lastCampaign) {
         const key = editBtn.dataset.editPiece;
