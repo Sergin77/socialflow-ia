@@ -48,8 +48,12 @@
     }
     list.innerHTML = filtered.map(function (p) {
       const isFav = typeof SFQuality !== "undefined" && SFQuality.isFavorite(p.id);
+      const prevVer = typeof SFQuality !== "undefined" && SFQuality.getPreviousVersion ? SFQuality.getPreviousVersion(p.id) : null;
       const favBtn = '<button type="button" class="btn btn-ghost btn-sm fav-toggle-btn' + (isFav ? ' is-fav' : '') + '" data-fav-post="' + A.escapeHtml(p.id) + '" title="Favoritar">' + (isFav ? '⭐ Favorito' : '☆ Favoritar') + '</button>';
-      return '<div class="hist-item-wrap">' + A.renderPostItem(p, { showDelete: true }) + '<div class="hist-fav-bar">' + favBtn + '</div></div>';
+      const verBtn = prevVer
+        ? '<button type="button" class="btn btn-ghost btn-sm" data-restore-ver="' + A.escapeHtml(p.id) + '" title="Restaurar versão anterior">↺ Versão anterior</button>'
+        : '';
+      return '<div class="hist-item-wrap">' + A.renderPostItem(p, { showDelete: true }) + '<div class="hist-fav-bar">' + verBtn + favBtn + '</div></div>';
     }).join("");
   }
 
@@ -59,6 +63,16 @@
   if (A.$("#hist-fav-only")) A.$("#hist-fav-only").addEventListener("change", renderHistory);
   if (A.$("#history-list")) {
     A.$("#history-list").addEventListener("click", function (e) {
+      const verBtn = e.target.closest("[data-restore-ver]");
+      if (verBtn && typeof SFQuality !== "undefined" && SFQuality.getPreviousVersion) {
+        const prev = SFQuality.getPreviousVersion(verBtn.dataset.restoreVer);
+        if (prev && SFStore.updatePost) {
+          SFStore.updatePost(verBtn.dataset.restoreVer, { caption: prev.caption });
+          renderHistory();
+          A.toast("Versão anterior restaurada com sucesso!", "success");
+        }
+        return;
+      }
       const btn = e.target.closest("[data-fav-post]");
       if (!btn || typeof SFQuality === "undefined") return;
       const nowFav = SFQuality.toggleFavorite(btn.dataset.favPost);
