@@ -3090,3 +3090,12 @@ body.ux-beginner .nav-item[data-view="ofertas"] {
     text-overflow: ellipsis;
   }
 }
+
+/* Refinamento Etapa 1: Revisão parcial de trecho */
+.partial-edit-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(113, 92, 245, 0.45);
+  background: rgba(113, 92, 245, 0.06);
+}
