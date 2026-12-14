@@ -287,9 +287,58 @@ const SFQuality = (function () {
     }
   });
 
+  /* =====================================================
+     3B. HISTÓRICO DE VERSÕES RECUPERÁVEIS POR EMPRESA
+     ===================================================== */
+  function verKey() {
+    return "socialflow_versions_v1_" + bizScopeId();
+  }
+
+  function loadVersionsMap() {
+    try {
+      const raw = localStorage.getItem(verKey());
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveVersionSnapshot(postId, prevCaption) {
+    if (!postId || !prevCaption) return;
+    const map = loadVersionsMap();
+    const arr = Array.isArray(map[postId]) ? map[postId] : [];
+    if (arr[0] && arr[0].caption === prevCaption) return;
+    arr.unshift({ caption: prevCaption, savedAt: new Date().toISOString() });
+    map[postId] = arr.slice(0, 5);
+    try { localStorage.setItem(verKey(), JSON.stringify(map)); } catch (e) {}
+  }
+
+  function getPreviousVersion(postId) {
+    const map = loadVersionsMap();
+    const arr = map[postId];
+    return Array.isArray(arr) && arr.length ? arr[0] : null;
+  }
+
+  // Captura versão anterior automaticamente antes de salvar edição no modal
+  const postFormEl = A.$("#post-form");
+  if (postFormEl) {
+    postFormEl.addEventListener("submit", function () {
+      const idEl = A.$("#post-id");
+      const capEl = A.$("#post-caption");
+      if (idEl && idEl.value && capEl) {
+        const existing = SFStore.getPost(idEl.value);
+        if (existing && existing.caption && existing.caption !== capEl.value) {
+          saveVersionSnapshot(idEl.value, existing.caption);
+        }
+      }
+    }, true);
+  }
+
   return {
     isFavorite: isFavorite,
     toggleFavorite: toggleFavorite,
+    saveVersionSnapshot: saveVersionSnapshot,
+    getPreviousVersion: getPreviousVersion,
     openGlobalSearch: openGlobalSearch
   };
 })();
