@@ -2992,3 +2992,79 @@ body.ux-beginner .nav-item[data-view="ofertas"] {
 @media (max-width: 780px) {
   .launch-phases-grid { grid-template-columns: 1fr; }
 }
+
+/* =========================================================
+   Evolução 360° — Etapa 4: Qualidade, Pesquisa Global,
+   Favoritos, Changelog e Impressão / PDF limpo
+   ========================================================= */
+.autosave-pill {
+  font-size: 0.74rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: var(--sucesso);
+  white-space: nowrap;
+}
+.gs-hit {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--borda-sutil);
+  background: var(--bg-deep);
+  color: var(--texto);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.gs-hit:hover {
+  border-color: var(--roxo);
+}
+.hist-item-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hist-fav-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -6px;
+}
+.fav-toggle-btn.is-fav {
+  color: #FBBF24;
+  font-weight: 700;
+}
+.changelog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+@media (max-width: 860px) {
+  .changelog-grid { grid-template-columns: 1fr; }
+}
+
+/* Impressão / Exportação PDF limpa */
+@media print {
+  .sidebar, .topbar, .overlay, .toast-container, .modal-backdrop,
+  .toolbar, .form-actions, .item-actions, .hist-fav-bar, .btn,
+  .migration-banner, #dash-command-card {
+    display: none !important;
+  }
+  body, .main, .card {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    box-shadow: none !important;
+    border-color: #CBD5E1 !important;
+  }
+  .app-layout {
+    display: block !important;
+  }
+  .main {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+}
