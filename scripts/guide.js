@@ -355,43 +355,43 @@ const SFGuide = (function () {
       {
         label: "Inteligência",
         items: [
-          { view: "estrategista", name: "Estrategista IA" },
+          { view: "comercial", name: "Central Comercial" },
           { view: "consultor", name: "Consultor IA" },
           { view: "diagnostico", name: "Diagnóstico e Radar" },
           { view: "equipe", name: "Equipe de Agentes IA" },
+          { view: "estrategista", name: "Estrategista IA" },
           { view: "local", name: "Marketing Local" },
-          { view: "simulador", name: "Simulador de Público" },
-          { view: "comercial", name: "Central Comercial" }
+          { view: "simulador", name: "Simulador de Público" }
         ]
       },
       {
         label: "Criação",
         items: [
-          { view: "dashboard", name: "Dashboard" },
-          { view: "legendas", name: "Gerar legenda" },
-          { view: "campanha", name: "Campanha completa" },
-          { view: "multiplicador", name: "Multiplicador (6 canais)" },
           { view: "avaliador", name: "Avaliador (0–100)" },
+          { view: "campanha", name: "Campanha completa" },
           { view: "ofertas", name: "Criador de Ofertas" },
-          { view: "reels", name: "Ideias para Reels" },
           { view: "card", name: "Criar Card" },
+          { view: "dashboard", name: "Dashboard" },
+          { view: "bio", name: "Gerador de Bio" },
+          { view: "legendas", name: "Gerar legenda" },
+          { view: "reels", name: "Ideias para Reels" },
           { view: "lote", name: "Lote e Mídia" },
-          { view: "bio", name: "Gerador de Bio" }
+          { view: "multiplicador", name: "Multiplicador (6 canais)" }
         ]
       },
       {
         label: "Organização",
         items: [
           { view: "calendario", name: "Calendário" },
-          { view: "respostas", name: "Respostas rápidas" },
-          { view: "historico", name: "Histórico" }
+          { view: "historico", name: "Histórico" },
+          { view: "respostas", name: "Respostas rápidas" }
         ]
       },
       {
         label: "Conta",
         items: [
-          { view: "empresa", name: "Minha empresa" },
-          { view: "configuracoes", name: "Configurações" }
+          { view: "configuracoes", name: "Configurações" },
+          { view: "empresa", name: "Minha empresa" }
         ]
       }
     ];
