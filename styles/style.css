@@ -3110,3 +3110,73 @@ textarea:focus-visible,
   outline: 2px solid var(--azul);
   outline-offset: 2px;
 }
+
+/* =========================================================
+   Padronização global de barras de rolagem (Dark + Light)
+   Aplica estilo uniforme na página inteira, sidebar, modais,
+   textareas e painéis internos em todos os navegadores.
+   ========================================================= */
+:root {
+  --sb-track: rgba(16, 23, 42, 0.55);
+  --sb-thumb: rgba(113, 92, 245, 0.42);
+  --sb-thumb-hover: rgba(113, 92, 245, 0.78);
+  --sb-thumb-active: #45B8F5;
+}
+
+[data-theme="light"] {
+  --sb-track: rgba(226, 232, 240, 0.65);
+  --sb-thumb: rgba(113, 92, 245, 0.36);
+  --sb-thumb-hover: rgba(113, 92, 245, 0.68);
+  --sb-thumb-active: #715CF5;
+}
+
+*,
+html,
+body,
+.sidebar,
+.modal {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-thumb) var(--sb-track);
+}
+
+::-webkit-scrollbar,
+.sidebar::-webkit-scrollbar,
+.modal::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track,
+.sidebar::-webkit-scrollbar-track,
+.modal::-webkit-scrollbar-track {
+  background: var(--sb-track);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb,
+.sidebar::-webkit-scrollbar-thumb,
+.modal::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover,
+.sidebar::-webkit-scrollbar-thumb:hover,
+.modal::-webkit-scrollbar-thumb:hover {
+  background: var(--sb-thumb-hover);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active,
+.sidebar::-webkit-scrollbar-thumb:active,
+.modal::-webkit-scrollbar-thumb:active {
+  background: var(--sb-thumb-active);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
