@@ -3180,3 +3180,101 @@ body,
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* =========================================================
+   Central Interativa de Passo a Passo (? Como usar)
+   ========================================================= */
+.guide-modal-box {
+  max-width: 860px;
+  width: 94vw;
+}
+.guide-layout {
+  display: grid;
+  grid-template-columns: 245px 1fr;
+  gap: 16px;
+  min-height: 360px;
+  max-height: 62vh;
+}
+.guide-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding-right: 6px;
+  border-right: 1px solid var(--borda-sutil);
+}
+.guide-nav-item {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--texto);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.guide-nav-item span {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.guide-nav-item small {
+  font-size: 0.72rem;
+  color: var(--texto-2);
+}
+.guide-nav-item:hover {
+  background: rgba(113, 92, 245, 0.10);
+  border-color: var(--borda-sutil);
+}
+.guide-nav-item.active {
+  background: rgba(113, 92, 245, 0.18);
+  border-color: var(--roxo);
+}
+.guide-content {
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.guide-detail-head h3 {
+  margin: 8px 0 6px;
+  font-size: 1.12rem;
+}
+.guide-step-list {
+  margin: 14px 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  line-height: 1.55;
+  font-size: 0.9rem;
+}
+.guide-step-list li {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-deep);
+  border: 1px solid var(--borda-sutil);
+}
+.guide-tip {
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(69, 184, 245, 0.35);
+  background: rgba(69, 184, 245, 0.08);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+@media (max-width: 720px) {
+  .guide-layout {
+    grid-template-columns: 1fr;
+    max-height: 68vh;
+  }
+  .guide-nav {
+    max-height: 150px;
+    border-right: none;
+    border-bottom: 1px solid var(--borda-sutil);
+    padding-right: 0;
+    padding-bottom: 10px;
+  }
+}
