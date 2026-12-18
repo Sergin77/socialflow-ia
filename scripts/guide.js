@@ -14,7 +14,7 @@ const SFGuide = (function () {
   const GUIDES = [
     {
       view: "dashboard",
-      group: "Início",
+      group: "Criação",
       title: "Dashboard & Central de Comando",
       summary: "Seu painel central para acompanhar a semana, ver missões diárias e pedir ações rápidas em linguagem natural.",
       steps: [
@@ -351,18 +351,63 @@ const SFGuide = (function () {
       return;
     }
 
-    const groupsOrder = ["Início", "Inteligência", "Criação", "Organização", "Conta"];
+    const SIDEBAR_GROUPS = [
+      {
+        label: "Inteligência",
+        items: [
+          { view: "estrategista", name: "Estrategista IA" },
+          { view: "consultor", name: "Consultor IA" },
+          { view: "diagnostico", name: "Diagnóstico e Radar" },
+          { view: "equipe", name: "Equipe de Agentes IA" },
+          { view: "local", name: "Marketing Local" },
+          { view: "simulador", name: "Simulador de Público" },
+          { view: "comercial", name: "Central Comercial" }
+        ]
+      },
+      {
+        label: "Criação",
+        items: [
+          { view: "dashboard", name: "Dashboard" },
+          { view: "legendas", name: "Gerar legenda" },
+          { view: "campanha", name: "Campanha completa" },
+          { view: "multiplicador", name: "Multiplicador (6 canais)" },
+          { view: "avaliador", name: "Avaliador (0–100)" },
+          { view: "ofertas", name: "Criador de Ofertas" },
+          { view: "reels", name: "Ideias para Reels" },
+          { view: "card", name: "Criar Card" },
+          { view: "lote", name: "Lote e Mídia" },
+          { view: "bio", name: "Gerador de Bio" }
+        ]
+      },
+      {
+        label: "Organização",
+        items: [
+          { view: "calendario", name: "Calendário" },
+          { view: "respostas", name: "Respostas rápidas" },
+          { view: "historico", name: "Histórico" }
+        ]
+      },
+      {
+        label: "Conta",
+        items: [
+          { view: "empresa", name: "Minha empresa" },
+          { view: "configuracoes", name: "Configurações" }
+        ]
+      }
+    ];
+
+    const filteredViews = new Set(filtered.map(function (g) { return g.view; }));
     let html = "";
-    groupsOrder.forEach(function (grp) {
-      const items = filtered.filter(function (g) { return g.group === grp; });
-      if (!items.length) return;
-      html += '<div class="guide-nav-group">' + A.escapeHtml(grp) + '</div>';
-      html += items.map(function (g) {
-        const isAct = g.view === activeGuideView;
+    SIDEBAR_GROUPS.forEach(function (grp) {
+      const visible = grp.items.filter(function (it) { return filteredViews.has(it.view); });
+      if (!visible.length) return;
+      html += '<div class="guide-nav-group">' + A.escapeHtml(grp.label) + '</div>';
+      html += visible.map(function (it) {
+        const isAct = it.view === activeGuideView;
         return (
-          '<button type="button" class="guide-nav-item' + (isAct ? ' active' : '') + '" data-guide-view="' + A.escapeHtml(g.view) + '">' +
+          '<button type="button" class="guide-nav-item' + (isAct ? ' active' : '') + '" data-guide-view="' + A.escapeHtml(it.view) + '">' +
             '<span class="guide-nav-dot" aria-hidden="true"></span>' +
-            '<span class="guide-nav-label">' + A.escapeHtml(g.title) + '</span>' +
+            '<span class="guide-nav-label">' + A.escapeHtml(it.name) + '</span>' +
           '</button>'
         );
       }).join("");
