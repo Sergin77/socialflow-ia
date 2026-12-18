@@ -6,7 +6,7 @@
    dados privados do usuário.
    ========================================================= */
 
-const CACHE_NAME = "socialflow-static-v360";
+const CACHE_NAME = "socialflow-static-v361";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -63,18 +63,17 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  // Stale-while-revalidate para CSS, JS e ícones locais
+  // Network-first para CSS, JS e ícones locais (evita servir arquivos antigos após deploy)
   if (/\.(css|js|svg|json|png|jpg|webp)$/i.test(url.pathname)) {
     event.respondWith(
-      caches.match(req).then(function (cached) {
-        const fetched = fetch(req).then(function (res) {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(function (c) { c.put(req, copy); });
-          }
-          return res;
-        }).catch(function () { return cached; });
-        return cached || fetched;
+      fetch(req).then(function (res) {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req);
       })
     );
   }
