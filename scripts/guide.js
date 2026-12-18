@@ -318,8 +318,8 @@ const SFGuide = (function () {
         '<p class="muted">' + A.escapeHtml(g.summary) + '</p>' +
       '</div>' +
       '<ol class="guide-step-list">' +
-        g.steps.map(function (st) {
-          return '<li>' + A.escapeHtml(st) + '</li>';
+        g.steps.map(function (st, idx) {
+          return '<li><span class="guide-step-num">' + (idx + 1) + '</span><span>' + A.escapeHtml(st) + '</span></li>';
         }).join("") +
       '</ol>' +
       '<div class="guide-tip"><strong>💡 Dica prática:</strong> ' + A.escapeHtml(g.tip) + '</div>' +
@@ -351,15 +351,23 @@ const SFGuide = (function () {
       return;
     }
 
-    navEl.innerHTML = filtered.map(function (g) {
-      const isAct = g.view === activeGuideView;
-      return (
-        '<button type="button" class="guide-nav-item' + (isAct ? ' active' : '') + '" data-guide-view="' + A.escapeHtml(g.view) + '">' +
-          '<span>' + A.escapeHtml(g.title) + '</span>' +
-          '<small>' + A.escapeHtml(g.group) + '</small>' +
-        '</button>'
-      );
-    }).join("");
+    const groupsOrder = ["Início", "Inteligência", "Criação", "Organização", "Conta"];
+    let html = "";
+    groupsOrder.forEach(function (grp) {
+      const items = filtered.filter(function (g) { return g.group === grp; });
+      if (!items.length) return;
+      html += '<div class="guide-nav-group">' + A.escapeHtml(grp) + '</div>';
+      html += items.map(function (g) {
+        const isAct = g.view === activeGuideView;
+        return (
+          '<button type="button" class="guide-nav-item' + (isAct ? ' active' : '') + '" data-guide-view="' + A.escapeHtml(g.view) + '">' +
+            '<span class="guide-nav-dot" aria-hidden="true"></span>' +
+            '<span class="guide-nav-label">' + A.escapeHtml(g.title) + '</span>' +
+          '</button>'
+        );
+      }).join("");
+    });
+    navEl.innerHTML = html;
   }
 
   function openGuide(targetView) {
