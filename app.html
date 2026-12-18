@@ -72,6 +72,7 @@
       <button class="btn btn-secondary btn-sm menu-toggle" id="menu-toggle" aria-label="Abrir menu">☰</button>
       <h1 id="page-title">Dashboard</h1>
       <button type="button" class="btn btn-secondary btn-sm" id="global-search-open" title="Pesquisa global (Ctrl+K)">🔍 Buscar</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="guide-open-btn" title="Passo a passo de como usar esta ferramenta">? Como usar</button>
       <span class="autosave-pill hidden" id="autosave-indicator" aria-live="polite">💾 Rascunho salvo</span>
       <button type="button" class="btn btn-secondary btn-sm" id="theme-toggle" aria-label="Mudar para tema claro"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="6.34" y1="17.66" x2="4.93" y2="19.07"/><line x1="19.07" y1="4.93" x2="17.66" y2="6.34"/></svg></button>
       <button type="button" class="btn btn-secondary btn-sm" id="ux-mode-toggle" title="Alternar densidade entre Modo Iniciante e Profissional">Modo: Profissional</button>
@@ -1928,6 +1929,21 @@
   </div>
 </div>
 
+<!-- ========== MODAL: PASSO A PASSO DAS FERRAMENTAS ========== -->
+<div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+  <div class="modal guide-modal-box">
+    <div class="modal-header">
+      <h2 id="guide-modal-title">📖 Passo a passo das ferramentas</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="guide-close" aria-label="Fechar passo a passo">✕</button>
+    </div>
+    <input type="search" id="guide-search" placeholder="🔍 Filtrar ferramenta (ex.: legenda, card, calendário, anúncios)…" style="width:100%;margin-bottom:12px;">
+    <div class="guide-layout">
+      <nav class="guide-nav" id="guide-nav" aria-label="Lista de ferramentas"></nav>
+      <div class="guide-content" id="guide-content"></div>
+    </div>
+  </div>
+</div>
+
 <!-- Mensagens rápidas aparecem aqui -->
 <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
@@ -1954,6 +1970,7 @@
 <script src="scripts/studio.js"></script>
 <script src="scripts/commercial.js"></script>
 <script src="scripts/quality.js"></script>
+<script src="scripts/guide.js"></script>
 <script src="scripts/bio.js"></script>
 <script src="scripts/replies.js"></script>
 <script src="scripts/effects.js"></script>
